@@ -1,6 +1,6 @@
 import { useGetParty } from "~/graphql/queries/get-party";
-import Pokeball from "~/assets/pokeball-sm.svg";
 import { Link } from "react-router";
+import PokemonImage from "./pokemon-image";
 import type { GetPartyQuery } from "~/__generated__/gql/graphql";
 
 export const TRAINER_ID = 1;
@@ -19,8 +19,6 @@ export default function PartySidebar() {
   const party = data?.trainer?.party ?? [];
   const filteredParty = party.filter(Boolean) as PartyPokemon[];
 
-  console.log(filteredParty);
-
   return (
     <div className="w-[100px] h-full min-h-[100dvh] flex flex-col border-0 border-r-2 border-r-solid border-sky-50 bg-gradient-to-b from-sky-100 to-sky-50">
       <h2 className="text-2xl uppercase font-bold text-center my-8 leading-1">
@@ -29,20 +27,9 @@ export default function PartySidebar() {
       {filteredParty.length ? (
         <ul className="flex flex-col space-y-4 items-center">
           {filteredParty.map((pokemon, index) => {
-            // image id needs to be 3 digits, so we need to pad with 0s
-            const imageId = pokemon.id?.toString().padStart(3, "0");
             return (
               <li key={`${pokemon?.id}-${index}`} className="w-[75px] h-[75px]">
-                <img
-                  src={`https://raw.githubusercontent.com/HybridShivam/Pokemon/master/assets/images/${imageId}.png`}
-                  alt={
-                    pokemon.id
-                      ? `Pokemon id ${pokemon.id}`
-                      : `No pokemon image found for id of ${pokemon.id}`
-                  }
-                  className="max-h-full bg-no-repeat bg-center bg-contain bg-[length:90%] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.5)]"
-                  style={{ backgroundImage: `url(${Pokeball})` }}
-                />
+                <PokemonImage pokemon={pokemon} />
               </li>
             );
           })}

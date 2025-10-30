@@ -11,18 +11,18 @@ export const DELETE_FROM_PARTY = gql(`
   }
 `);
 
-export const useDeleteFromParty = (
-  queryVariables: MutationRemovePokemonFromPartyArgs
-) => {
+export const useDeleteFromParty = (trainerId: number) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ["delete-from-party", queryVariables],
-    mutationFn: async () =>
+    mutationFn: async (queryVariables: MutationRemovePokemonFromPartyArgs) =>
       graphqlClient.request(DELETE_FROM_PARTY, queryVariables),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["party", queryVariables.trainerId],
+        queryKey: ["party", trainerId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["trainer", trainerId],
       });
     },
   });

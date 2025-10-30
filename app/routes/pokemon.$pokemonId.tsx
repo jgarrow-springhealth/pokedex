@@ -17,6 +17,7 @@ const getSinglePokemonDocument = gql(`
     pokemon(id: $id) {
       id
       name
+      image
       ...PokemonBanner
       dominant_color {
         light

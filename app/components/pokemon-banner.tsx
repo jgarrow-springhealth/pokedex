@@ -2,11 +2,13 @@ import { gql } from "~/__generated__/gql";
 import { getFragmentData } from "~/__generated__/gql/fragment-masking";
 import type { FragmentType } from "~/__generated__/gql/fragment-masking";
 import cn from "~/utils/cn";
+import { usePokemonImage } from "~/hooks/use-pokemon-image";
 
 export const PokemonBannerFragment = gql(`
   fragment PokemonBanner on Pokemon {
     id
     name
+    image
     nat_dex_num
     types {
       id
@@ -22,8 +24,8 @@ export default function PokemonBanner(props: {
 
   if (!pokemon) return null;
 
-  // image id needs to be 3 digits, so we need to pad with 0s
-  const imageId = pokemon.id?.toString().padStart(3, "0");
+  // Use custom hook to handle image loading with fallback
+  const pokemonImage = usePokemonImage(pokemon.image, pokemon.id);
 
   return (
     <div className="h-[50dvh] max-h-500px w-full relative flex flex-col items-center">
@@ -44,8 +46,9 @@ export default function PokemonBanner(props: {
       ) : null}
       <div className="flex items-center justify-center h-full max-h-[400px] z-0 ">
         <img
-          src={`https://raw.githubusercontent.com/HybridShivam/Pokemon/master/assets/images/${imageId}.png`}
-          alt={pokemon?.name ?? ""}
+          src={pokemonImage.src}
+          onError={pokemonImage.onError}
+          alt={pokemon.name ?? ""}
           className="max-h-full bg-no-repeat bg-center bg-contain bg-[length:90%] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.5)]"
         />
       </div>

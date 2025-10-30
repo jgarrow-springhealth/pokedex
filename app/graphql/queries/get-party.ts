@@ -10,6 +10,7 @@ export const GET_PARTY = gql(`
       name
       party {
         id
+        image
       }
     }
   }

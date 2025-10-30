@@ -5,10 +5,11 @@ import cn from "~/utils/cn";
 import { TRAINER_ID, type PartyPokemon } from "./party-sidebar";
 import AddToPartyButton from "./add-to-party-button";
 import InPartyIndicatorButton from "./party-indicator-button";
+import { usePokemonImage } from "~/hooks/use-pokemon-image";
 
 type PokemonCardPokemon = Pick<
   Pokemon,
-  "id" | "name" | "dominant_color" | "types"
+  "id" | "name" | "dominant_color" | "types" | "image"
 > &
   Partial<Pokemon>;
 
@@ -27,8 +28,8 @@ export default function PokemonCard({
   const gradient2 = pokemon?.dominant_color?.original ?? "gray";
   const gradient3 = pokemon?.dominant_color?.dark ?? "black";
 
-  // image id needs to be 3 digits, so we need to pad with 0s
-  const imageId = pokemon.id?.toString().padStart(3, "0");
+  // Use custom hook to handle image loading with fallback
+  const pokemonImage = usePokemonImage(pokemon.image, pokemon.id);
 
   // get count of number of times this pokemon is in the party
   // based on if pokemon.id is in trainerParty (trainerParty can have duplicates)
@@ -99,7 +100,8 @@ export default function PokemonCard({
         <Link to={`/pokemon/${pokemon.id}`} className="cursor-pointer">
           <div className="flex items-center justify-center h-32 z-0">
             <img
-              src={`https://raw.githubusercontent.com/HybridShivam/Pokemon/master/assets/images/${imageId}.png`}
+              src={pokemonImage.src}
+              onError={pokemonImage.onError}
               alt={pokemon?.name ?? ""}
               className="max-h-full bg-no-repeat bg-center bg-contain bg-[length:90%] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.5)]"
             />

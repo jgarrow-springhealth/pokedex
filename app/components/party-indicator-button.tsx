@@ -13,10 +13,7 @@ export default function InPartyIndicatorButton({
   pokemonName: string;
   pokemonId: number;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const { mutate: deleteFromParty } = useDeleteFromParty({
-    trainerId: TRAINER_ID,
-    pokemonId: pokemonId,
-  });
+  const { mutate: deleteFromParty } = useDeleteFromParty(TRAINER_ID);
 
   const [showDeleteButton, setShowDeleteButton] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -54,7 +51,10 @@ export default function InPartyIndicatorButton({
       }
       onClick={() => {
         if (showDeleteButton) {
-          deleteFromParty();
+          deleteFromParty({
+            trainerId: TRAINER_ID,
+            pokemonId: pokemonId,
+          });
         } else {
           toggle();
         }

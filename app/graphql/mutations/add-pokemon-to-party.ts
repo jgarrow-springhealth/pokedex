@@ -28,6 +28,9 @@ export const useAddPokemonToParty = (trainerId: number) => {
       await queryClient.invalidateQueries({
         queryKey: ["party", trainerId],
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["trainer", trainerId],
+      });
     },
   });
 };

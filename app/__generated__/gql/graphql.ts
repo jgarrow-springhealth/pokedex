@@ -22,11 +22,11 @@ export type Ability = {
   __typename?: 'Ability';
   description?: Maybe<Scalars['String']['output']>;
   effect?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
   is_hidden?: Maybe<Scalars['Boolean']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   /** array of Pokemon that can have the queried Ability */
-  pokemon?: Maybe<Array<Maybe<Pokemon>>>;
+  pokemon: Array<Pokemon>;
 };
 
 export enum CacheControlScope {
@@ -38,7 +38,7 @@ export type DexEntry = {
   __typename?: 'DexEntry';
   description?: Maybe<Scalars['String']['output']>;
   /** game/version the queried DexEntry is from */
-  game?: Maybe<Game>;
+  game: Game;
 };
 
 export type Dominant_Color = {
@@ -53,10 +53,10 @@ export type Dominant_Color = {
 
 export type EggGroup = {
   __typename?: 'EggGroup';
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
   name?: Maybe<Scalars['String']['output']>;
   /** array of Pokemon in the queried egg group */
-  pokemon?: Maybe<Array<Maybe<Pokemon>>>;
+  pokemon: Array<Pokemon>;
 };
 
 /** EvolutionCriteria can be one or more of several possible different types */
@@ -65,15 +65,15 @@ export type EvolutionCriteria = Gender | Item | Location | Move | OtherEvolution
 export type Game = {
   __typename?: 'Game';
   generation?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
   name?: Maybe<Scalars['String']['output']>;
   /** array of Regions that are found in the queried Game */
-  regions?: Maybe<Array<Maybe<Region>>>;
+  regions: Array<Region>;
 };
 
 export type Gender = {
   __typename?: 'Gender';
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
   name?: Maybe<Scalars['String']['output']>;
 };
 
@@ -84,7 +84,7 @@ export type Item = {
   description?: Maybe<Scalars['String']['output']>;
   /** Use in an evolution_criteria query; returns the name of the evolution criteria that must have been met for the Pokémon to have evolved */
   effect?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
   name?: Maybe<Scalars['String']['output']>;
   sprite?: Maybe<Scalars['String']['output']>;
 };
@@ -92,11 +92,11 @@ export type Item = {
 export type Location = {
   __typename?: 'Location';
   /** array of games/versions in which pokemon are found at the queried Location */
-  games?: Maybe<Array<Maybe<Game>>>;
-  id?: Maybe<Scalars['Int']['output']>;
+  games: Array<Game>;
+  id: Scalars['Int']['output'];
   name?: Maybe<Scalars['String']['output']>;
   /** array of Pokemon that can be found at the queried Location */
-  pokemon?: Maybe<Array<Maybe<Pokemon>>>;
+  pokemon: Array<Pokemon>;
   region?: Maybe<Region>;
 };
 
@@ -110,26 +110,26 @@ export type Move = {
   /** possible status condition effect */
   effect?: Maybe<Scalars['String']['output']>;
   effect_chance?: Maybe<Scalars['Int']['output']>;
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
   /** level, egg, move tutor, tm/hm */
-  learn_methods?: Maybe<Array<Maybe<MoveLearnMethod>>>;
+  learn_methods: Array<MoveLearnMethod>;
   name?: Maybe<Scalars['String']['output']>;
-  original_games?: Maybe<Array<Maybe<Game>>>;
+  original_games: Array<Game>;
   power?: Maybe<Scalars['Int']['output']>;
   pp?: Maybe<Scalars['Int']['output']>;
   priority?: Maybe<Scalars['Int']['output']>;
-  type?: Maybe<Type>;
+  type: Type;
 };
 
 export type MoveDescription = {
   __typename?: 'MoveDescription';
   description?: Maybe<Scalars['String']['output']>;
-  games?: Maybe<Array<Maybe<Game>>>;
+  games: Array<Game>;
 };
 
 export type MoveLearnMethod = {
   __typename?: 'MoveLearnMethod';
-  games?: Maybe<Array<Maybe<Game>>>;
+  games: Array<Game>;
   level_learned_at?: Maybe<Scalars['Int']['output']>;
   /** how the Pokemon learns the queried Move */
   method?: Maybe<Scalars['String']['output']>;
@@ -162,7 +162,7 @@ export type MutationRemovePokemonFromPartyArgs = {
 
 export type NameAndId = {
   __typename?: 'NameAndId';
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
   name?: Maybe<Scalars['String']['output']>;
 };
 
@@ -178,7 +178,7 @@ export type OtherEvolutionCriteria = {
 export type Pokemon = {
   __typename?: 'Pokemon';
   /** array of Abilities that the queried Pokemon can have */
-  abilities?: Maybe<Array<Maybe<Ability>>>;
+  abilities: Array<Ability>;
   base_experience?: Maybe<Scalars['Int']['output']>;
   base_happiness?: Maybe<Scalars['Int']['output']>;
   /** base stats of the queried Pokemon */
@@ -190,19 +190,19 @@ export type Pokemon = {
   /** dominant color of the queried Pokemon's image */
   dominant_color?: Maybe<Dominant_Color>;
   /** array of the different EggGroups that the queried Pokemon belongs to */
-  egg_groups?: Maybe<Array<Maybe<EggGroup>>>;
+  egg_groups: Array<EggGroup>;
   /** the Pokemon at the 'beginning' of the queried Pokemon's evolution chain (i.e. Charmander, even if you requested Charizard) */
   evolution_chain_start: Pokemon;
   /** array of all criteria that must be met for the queried Pokemon to evolve */
-  evolution_criteria?: Maybe<Array<Maybe<EvolutionCriteria>>>;
+  evolution_criteria: Array<EvolutionCriteria>;
   /** what triggers the queried Pokemon to evolve if all evolution criteria have been met */
   evolution_trigger?: Maybe<Scalars['String']['output']>;
   /** Pokemon that the queried Pokemon evolves from */
   evolves_from?: Maybe<Pokemon>;
   /** array of Pokemon that the queried Pokemon can evolve into */
-  evolves_to?: Maybe<Array<Maybe<Pokemon>>>;
+  evolves_to: Array<Pokemon>;
   /** array of Games that the queried Pokemon is found in */
-  games?: Maybe<Array<Maybe<Game>>>;
+  games: Array<Game>;
   /** percent chance of the queried Pokémon being female (-1 for genderless) */
   gender_rate?: Maybe<Scalars['Float']['output']>;
   /** which generation the queried Pokemon debuted in */
@@ -212,25 +212,27 @@ export type Pokemon = {
   hatch_counter?: Maybe<Scalars['Int']['output']>;
   /** height in meters */
   height?: Maybe<Scalars['Int']['output']>;
-  id?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['Int']['output'];
+  /** image url of the queried Pokemon -- not a pixel sprite */
+  image?: Maybe<Scalars['String']['output']>;
   is_baby?: Maybe<Scalars['Boolean']['output']>;
   /** true if it's the default form, false if it's a variant (i.e. alola, galar, mega, etc) */
   is_default?: Maybe<Scalars['Boolean']['output']>;
   /** array of Locations that the queried Pokemon can be found in */
-  locations?: Maybe<Array<Maybe<Location>>>;
+  locations: Array<Location>;
   /** array of Move objects */
-  moves?: Maybe<Array<Maybe<Move>>>;
+  moves: Array<Move>;
   name?: Maybe<Scalars['String']['output']>;
   nat_dex_num?: Maybe<Scalars['Int']['output']>;
   /** array of DexEntry objects */
-  pokedex_entries?: Maybe<Array<Maybe<DexEntry>>>;
+  pokedex_entries: Array<DexEntry>;
   shape?: Maybe<Scalars['String']['output']>;
   /** array of Sprite objects */
   sprites?: Maybe<Sprites>;
   /** array of all the different Types of the queried Pokemon */
-  types?: Maybe<Array<Maybe<Type>>>;
+  types: Array<Type>;
   /** array of different variant forms of the queried Pokemon */
-  variants?: Maybe<Array<Maybe<Pokemon>>>;
+  variants: Array<Pokemon>;
   /** weight in kilograms */
   weight?: Maybe<Scalars['Int']['output']>;
 };
@@ -256,16 +258,16 @@ export type PokemonMovesArgs = {
 export type Query = {
   __typename?: 'Query';
   ability?: Maybe<Ability>;
-  allAbilities?: Maybe<Array<Maybe<Ability>>>;
-  allEggGroups?: Maybe<Array<Maybe<EggGroup>>>;
-  allGames?: Maybe<Array<Maybe<Game>>>;
-  allItems?: Maybe<Array<Maybe<Item>>>;
-  allLocations?: Maybe<Array<Maybe<Location>>>;
-  allMoves?: Maybe<Array<Maybe<Move>>>;
+  allAbilities: Array<Ability>;
+  allEggGroups: Array<EggGroup>;
+  allGames: Array<Game>;
+  allItems: Array<Item>;
+  allLocations: Array<Location>;
+  allMoves: Array<Move>;
   /** get range of Pokemon starting from start variable */
   allPokemon: Array<Pokemon>;
-  allRegions?: Maybe<Array<Maybe<Region>>>;
-  allTypes?: Maybe<Array<Maybe<Type>>>;
+  allRegions: Array<Region>;
+  allTypes: Array<Type>;
   eggGroup?: Maybe<EggGroup>;
   game?: Maybe<Game>;
   item?: Maybe<Item>;
@@ -273,6 +275,8 @@ export type Query = {
   move?: Maybe<Move>;
   pokemon?: Maybe<Pokemon>;
   region?: Maybe<Region>;
+  /** search for Pokemon by name (partial match) or national dex number */
+  searchForPokemon: Array<Pokemon>;
   trainer?: Maybe<Trainer>;
   type?: Maybe<Type>;
 };
@@ -324,12 +328,19 @@ export type QueryMoveArgs = {
 
 
 export type QueryPokemonArgs = {
-  id: Scalars['Int']['input'];
+  id?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type QueryRegionArgs = {
   id: Scalars['Int']['input'];
+};
+
+
+export type QuerySearchForPokemonArgs = {
+  name?: InputMaybe<Scalars['String']['input']>;
+  nat_dex_number?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -345,10 +356,10 @@ export type QueryTypeArgs = {
 export type Region = {
   __typename?: 'Region';
   /** array of Games the queried Region is found in */
-  games?: Maybe<Array<Maybe<Game>>>;
-  id?: Maybe<Scalars['Int']['output']>;
+  games: Array<Game>;
+  id: Scalars['Int']['output'];
   /** array of Locations that are in the queried Region */
-  locations?: Maybe<Array<Maybe<Location>>>;
+  locations: Array<Location>;
   name?: Maybe<Scalars['String']['output']>;
 };
 
@@ -385,24 +396,24 @@ export type Trainer = {
 export type Type = {
   __typename?: 'Type';
   /** array of super effective Types that the queried type receives double damage from */
-  double_damage_from?: Maybe<Array<Maybe<Type>>>;
+  double_damage_from: Array<Type>;
   /** array of Types the queried type inflicts double damage upon */
-  double_damage_to?: Maybe<Array<Maybe<Type>>>;
+  double_damage_to: Array<Type>;
   /** array of not very effective Types the queried type receives half damage from */
-  half_damage_from?: Maybe<Array<Maybe<Type>>>;
+  half_damage_from: Array<Type>;
   /** array of Types the queried type inflicts double damage upon */
-  half_damage_to?: Maybe<Array<Maybe<Type>>>;
-  id?: Maybe<Scalars['Int']['output']>;
+  half_damage_to: Array<Type>;
+  id: Scalars['Int']['output'];
   name?: Maybe<Scalars['String']['output']>;
   /** array of ineffective Types the queried type receives no damage from */
-  no_damage_from?: Maybe<Array<Maybe<Type>>>;
+  no_damage_from: Array<Type>;
   /** array of Types the queried type inflicts no damage upon */
-  no_damage_to?: Maybe<Array<Maybe<Type>>>;
+  no_damage_to: Array<Type>;
   /** array of Pokemon that have the queried Type */
-  pokemon?: Maybe<Array<Maybe<Pokemon>>>;
+  pokemon: Array<Pokemon>;
 };
 
-export type PokemonBannerFragment = { __typename?: 'Pokemon', id?: number | null, name?: string | null, nat_dex_num?: number | null, types?: Array<{ __typename?: 'Type', id?: number | null, name?: string | null } | null> | null } & { ' $fragmentName'?: 'PokemonBannerFragment' };
+export type PokemonBannerFragment = { __typename?: 'Pokemon', id: number, name?: string | null, image?: string | null, nat_dex_num?: number | null, types: Array<{ __typename?: 'Type', id: number, name?: string | null }> } & { ' $fragmentName'?: 'PokemonBannerFragment' };
 
 export type AddToPartyMutationVariables = Exact<{
   trainerId: Scalars['Int']['input'];
@@ -410,7 +421,7 @@ export type AddToPartyMutationVariables = Exact<{
 }>;
 
 
-export type AddToPartyMutation = { __typename?: 'Mutation', addPokemonToParty?: { __typename?: 'Pokemon', id?: number | null } | null };
+export type AddToPartyMutation = { __typename?: 'Mutation', addPokemonToParty?: { __typename?: 'Pokemon', id: number } | null };
 
 export type DeleteFromPartyMutationVariables = Exact<{
   trainerId: Scalars['Int']['input'];
@@ -418,24 +429,14 @@ export type DeleteFromPartyMutationVariables = Exact<{
 }>;
 
 
-export type DeleteFromPartyMutation = { __typename?: 'Mutation', removePokemonFromParty?: { __typename?: 'Pokemon', id?: number | null } | null };
+export type DeleteFromPartyMutation = { __typename?: 'Mutation', removePokemonFromParty?: { __typename?: 'Pokemon', id: number } | null };
 
 export type GetPartyQueryVariables = Exact<{
   id: Scalars['Int']['input'];
 }>;
 
 
-export type GetPartyQuery = { __typename?: 'Query', trainer?: { __typename?: 'Trainer', id: number, name: string, party: Array<{ __typename?: 'Pokemon', id?: number | null }> } | null };
-
-export type GetSinglePokemonQueryVariables = Exact<{
-  id: Scalars['Int']['input'];
-}>;
-
-
-export type GetSinglePokemonQuery = { __typename?: 'Query', pokemon?: (
-    { __typename?: 'Pokemon', id?: number | null, name?: string | null, dominant_color?: { __typename?: 'Dominant_Color', light?: string | null, dark?: string | null, original?: string | null } | null }
-    & { ' $fragmentRefs'?: { 'PokemonBannerFragment': PokemonBannerFragment } }
-  ) | null };
+export type GetPartyQuery = { __typename?: 'Query', trainer?: { __typename?: 'Trainer', id: number, name: string, party: Array<{ __typename?: 'Pokemon', id: number, image?: string | null }> } | null };
 
 export type GetPokemonListQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -444,11 +445,47 @@ export type GetPokemonListQueryVariables = Exact<{
 }>;
 
 
-export type GetPokemonListQuery = { __typename?: 'Query', allPokemon: Array<{ __typename?: 'Pokemon', id?: number | null, name?: string | null, nat_dex_num?: number | null, types?: Array<{ __typename?: 'Type', id?: number | null, name?: string | null } | null> | null, dominant_color?: { __typename?: 'Dominant_Color', light?: string | null, dark?: string | null, original?: string | null } | null }> };
+export type GetPokemonListQuery = { __typename?: 'Query', allPokemon: Array<{ __typename?: 'Pokemon', id: number, name?: string | null, nat_dex_num?: number | null, image?: string | null, types: Array<{ __typename?: 'Type', id: number, name?: string | null }>, dominant_color?: { __typename?: 'Dominant_Color', light?: string | null, dark?: string | null, original?: string | null } | null }> };
 
-export const PokemonBannerFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PokemonBanner"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Pokemon"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"nat_dex_num"}},{"kind":"Field","name":{"kind":"Name","value":"types"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<PokemonBannerFragment, unknown>;
+export type SearchPokemonListQueryVariables = Exact<{
+  name?: InputMaybe<Scalars['String']['input']>;
+  nat_dex_number?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type SearchPokemonListQuery = { __typename?: 'Query', searchForPokemon: Array<{ __typename?: 'Pokemon', id: number, name?: string | null, nat_dex_num?: number | null, image?: string | null, is_default?: boolean | null, types: Array<{ __typename?: 'Type', id: number, name?: string | null }>, dominant_color?: { __typename?: 'Dominant_Color', light?: string | null, dark?: string | null, original?: string | null } | null }> };
+
+export type GetSinglePokemonQueryVariables = Exact<{
+  id: Scalars['Int']['input'];
+}>;
+
+
+export type GetSinglePokemonQuery = { __typename?: 'Query', pokemon?: (
+    { __typename?: 'Pokemon', id: number, name?: string | null, image?: string | null, dominant_color?: { __typename?: 'Dominant_Color', light?: string | null, dark?: string | null, original?: string | null } | null }
+    & { ' $fragmentRefs'?: { 'PokemonBannerFragment': PokemonBannerFragment } }
+  ) | null };
+
+export type GetTrainerProfileQueryVariables = Exact<{
+  id: Scalars['Int']['input'];
+}>;
+
+
+export type GetTrainerProfileQuery = { __typename?: 'Query', trainer?: { __typename?: 'Trainer', id: number, name: string, party: Array<{ __typename?: 'Pokemon', id: number, name?: string | null, image?: string | null }> } | null };
+
+export type EditTrainerNameMutationVariables = Exact<{
+  trainerId: Scalars['Int']['input'];
+  name: Scalars['String']['input'];
+}>;
+
+
+export type EditTrainerNameMutation = { __typename?: 'Mutation', editTrainerName?: { __typename?: 'Trainer', id: number, name: string } | null };
+
+export const PokemonBannerFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PokemonBanner"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Pokemon"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"nat_dex_num"}},{"kind":"Field","name":{"kind":"Name","value":"types"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<PokemonBannerFragment, unknown>;
 export const AddToPartyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"addToParty"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"trainerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"pokemonId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"addPokemonToParty"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"trainerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"trainerId"}}},{"kind":"Argument","name":{"kind":"Name","value":"pokemonId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"pokemonId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<AddToPartyMutation, AddToPartyMutationVariables>;
 export const DeleteFromPartyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteFromParty"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"trainerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"pokemonId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"removePokemonFromParty"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"trainerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"trainerId"}}},{"kind":"Argument","name":{"kind":"Name","value":"pokemonId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"pokemonId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeleteFromPartyMutation, DeleteFromPartyMutationVariables>;
-export const GetPartyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetParty"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trainer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"party"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]} as unknown as DocumentNode<GetPartyQuery, GetPartyQueryVariables>;
-export const GetSinglePokemonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetSinglePokemon"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pokemon"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"FragmentSpread","name":{"kind":"Name","value":"PokemonBanner"}},{"kind":"Field","name":{"kind":"Name","value":"dominant_color"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"light"}},{"kind":"Field","name":{"kind":"Name","value":"dark"}},{"kind":"Field","name":{"kind":"Name","value":"original"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PokemonBanner"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Pokemon"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"nat_dex_num"}},{"kind":"Field","name":{"kind":"Name","value":"types"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<GetSinglePokemonQuery, GetSinglePokemonQueryVariables>;
-export const GetPokemonListDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPokemonList"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"pageSize"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"allPokemon"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"pageSize"},"value":{"kind":"Variable","name":{"kind":"Name","value":"pageSize"}}},{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"nat_dex_num"}},{"kind":"Field","name":{"kind":"Name","value":"types"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"dominant_color"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"light"}},{"kind":"Field","name":{"kind":"Name","value":"dark"}},{"kind":"Field","name":{"kind":"Name","value":"original"}}]}}]}}]}}]} as unknown as DocumentNode<GetPokemonListQuery, GetPokemonListQueryVariables>;
+export const GetPartyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetParty"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trainer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"party"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]}}]} as unknown as DocumentNode<GetPartyQuery, GetPartyQueryVariables>;
+export const GetPokemonListDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPokemonList"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"pageSize"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"allPokemon"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"pageSize"},"value":{"kind":"Variable","name":{"kind":"Name","value":"pageSize"}}},{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"nat_dex_num"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"types"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"dominant_color"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"light"}},{"kind":"Field","name":{"kind":"Name","value":"dark"}},{"kind":"Field","name":{"kind":"Name","value":"original"}}]}}]}}]}}]} as unknown as DocumentNode<GetPokemonListQuery, GetPokemonListQueryVariables>;
+export const SearchPokemonListDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SearchPokemonList"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"name"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"nat_dex_number"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"searchForPokemon"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"name"},"value":{"kind":"Variable","name":{"kind":"Name","value":"name"}}},{"kind":"Argument","name":{"kind":"Name","value":"nat_dex_number"},"value":{"kind":"Variable","name":{"kind":"Name","value":"nat_dex_number"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"nat_dex_num"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"is_default"}},{"kind":"Field","name":{"kind":"Name","value":"types"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"dominant_color"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"light"}},{"kind":"Field","name":{"kind":"Name","value":"dark"}},{"kind":"Field","name":{"kind":"Name","value":"original"}}]}}]}}]}}]} as unknown as DocumentNode<SearchPokemonListQuery, SearchPokemonListQueryVariables>;
+export const GetSinglePokemonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetSinglePokemon"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pokemon"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"FragmentSpread","name":{"kind":"Name","value":"PokemonBanner"}},{"kind":"Field","name":{"kind":"Name","value":"dominant_color"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"light"}},{"kind":"Field","name":{"kind":"Name","value":"dark"}},{"kind":"Field","name":{"kind":"Name","value":"original"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PokemonBanner"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Pokemon"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"nat_dex_num"}},{"kind":"Field","name":{"kind":"Name","value":"types"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<GetSinglePokemonQuery, GetSinglePokemonQueryVariables>;
+export const GetTrainerProfileDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetTrainerProfile"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trainer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"party"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]}}]} as unknown as DocumentNode<GetTrainerProfileQuery, GetTrainerProfileQueryVariables>;
+export const EditTrainerNameDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"editTrainerName"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"trainerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"name"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editTrainerName"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"trainerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"trainerId"}}},{"kind":"Argument","name":{"kind":"Name","value":"name"},"value":{"kind":"Variable","name":{"kind":"Name","value":"name"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<EditTrainerNameMutation, EditTrainerNameMutationVariables>;

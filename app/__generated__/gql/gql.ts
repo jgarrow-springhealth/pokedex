@@ -14,20 +14,26 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n": typeof types.PokemonBannerFragmentDoc,
+    "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    image\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n": typeof types.PokemonBannerFragmentDoc,
     "\n  mutation addToParty($trainerId: Int!, $pokemonId: Int!) {\n    addPokemonToParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": typeof types.AddToPartyDocument,
     "\n  mutation deleteFromParty($trainerId: Int!, $pokemonId: Int!) {\n    removePokemonFromParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": typeof types.DeleteFromPartyDocument,
-    "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n      }\n    }\n  }\n": typeof types.GetPartyDocument,
-    "\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": typeof types.GetSinglePokemonDocument,
-    "\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": typeof types.GetPokemonListDocument,
+    "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        image\n      }\n    }\n  }\n": typeof types.GetPartyDocument,
+    "\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      image\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": typeof types.GetPokemonListDocument,
+    "\n  query SearchPokemonList($name: String, $nat_dex_number: Int) {\n    searchForPokemon(name: $name, nat_dex_number: $nat_dex_number) {\n      id\n      name\n      nat_dex_num\n      image\n      is_default\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }  \n": typeof types.SearchPokemonListDocument,
+    "\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      image\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": typeof types.GetSinglePokemonDocument,
+    "\n  query GetTrainerProfile($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        name\n        image\n      }\n    }\n  }    \n": typeof types.GetTrainerProfileDocument,
+    "\n  mutation editTrainerName($trainerId: Int!, $name: String!) {\n    editTrainerName(trainerId: $trainerId, name: $name) {\n      id\n      name\n    }\n  }\n": typeof types.EditTrainerNameDocument,
 };
 const documents: Documents = {
-    "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n": types.PokemonBannerFragmentDoc,
+    "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    image\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n": types.PokemonBannerFragmentDoc,
     "\n  mutation addToParty($trainerId: Int!, $pokemonId: Int!) {\n    addPokemonToParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": types.AddToPartyDocument,
     "\n  mutation deleteFromParty($trainerId: Int!, $pokemonId: Int!) {\n    removePokemonFromParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": types.DeleteFromPartyDocument,
-    "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n      }\n    }\n  }\n": types.GetPartyDocument,
-    "\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": types.GetSinglePokemonDocument,
-    "\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": types.GetPokemonListDocument,
+    "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        image\n      }\n    }\n  }\n": types.GetPartyDocument,
+    "\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      image\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": types.GetPokemonListDocument,
+    "\n  query SearchPokemonList($name: String, $nat_dex_number: Int) {\n    searchForPokemon(name: $name, nat_dex_number: $nat_dex_number) {\n      id\n      name\n      nat_dex_num\n      image\n      is_default\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }  \n": types.SearchPokemonListDocument,
+    "\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      image\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n": types.GetSinglePokemonDocument,
+    "\n  query GetTrainerProfile($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        name\n        image\n      }\n    }\n  }    \n": types.GetTrainerProfileDocument,
+    "\n  mutation editTrainerName($trainerId: Int!, $name: String!) {\n    editTrainerName(trainerId: $trainerId, name: $name) {\n      id\n      name\n    }\n  }\n": types.EditTrainerNameDocument,
 };
 
 /**
@@ -47,7 +53,7 @@ export function gql(source: string): unknown;
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n"];
+export function gql(source: "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    image\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    image\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -59,15 +65,27 @@ export function gql(source: "\n  mutation deleteFromParty($trainerId: Int!, $pok
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n      }\n    }\n  }\n"];
+export function gql(source: "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        image\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        image\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"];
+export function gql(source: "\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      image\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      image\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetPokemonList($page: Int, $pageSize: Int, $filter: Boolean) {\n    allPokemon(page: $page, pageSize: $pageSize, filter: $filter) {\n      id\n      name\n      nat_dex_num\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"];
+export function gql(source: "\n  query SearchPokemonList($name: String, $nat_dex_number: Int) {\n    searchForPokemon(name: $name, nat_dex_number: $nat_dex_number) {\n      id\n      name\n      nat_dex_num\n      image\n      is_default\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }  \n"): (typeof documents)["\n  query SearchPokemonList($name: String, $nat_dex_number: Int) {\n    searchForPokemon(name: $name, nat_dex_number: $nat_dex_number) {\n      id\n      name\n      nat_dex_num\n      image\n      is_default\n      types {\n        id\n        name\n      }\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      image\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetSinglePokemon($id: Int!) {\n    pokemon(id: $id) {\n      id\n      name\n      image\n      ...PokemonBanner\n      dominant_color {\n        light\n        dark\n        original\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query GetTrainerProfile($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        name\n        image\n      }\n    }\n  }    \n"): (typeof documents)["\n  query GetTrainerProfile($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        name\n        image\n      }\n    }\n  }    \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation editTrainerName($trainerId: Int!, $name: String!) {\n    editTrainerName(trainerId: $trainerId, name: $name) {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  mutation editTrainerName($trainerId: Int!, $name: String!) {\n    editTrainerName(trainerId: $trainerId, name: $name) {\n      id\n      name\n    }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
