@@ -1,3 +1,7 @@
-import { type RouteConfig, index } from "@react-router/dev/routes";
+import { type RouteConfig, route } from "@react-router/dev/routes";
 
-export default [index("routes/home.tsx")] satisfies RouteConfig;
+export default [
+  route("/pokemon", "routes/pokemon.tsx"),
+  route("/pokemon/:pokemonId", "routes/pokemon.$pokemonId.tsx"),
+  route("/trainer", "routes/trainer.tsx"),
+] satisfies RouteConfig;
