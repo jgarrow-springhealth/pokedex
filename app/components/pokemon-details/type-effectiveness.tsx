@@ -1,0 +1,218 @@
+import { getFragmentData, gql, type FragmentType } from "~/__generated__/gql";
+import type { Type } from "~/__generated__/gql/graphql";
+import { capitalizeFirstLetter } from "~/lib/string-parsing";
+import { Row } from "./overview";
+import { cn } from "~/lib/utils";
+
+export const PokemonTypeEffectivenessFragment = gql(`
+  fragment PokemonTypeEffectiveness on Pokemon {
+    name
+    types {
+      id
+      name
+      double_damage_from {
+        name
+      }
+      half_damage_from {
+        name
+      }
+      no_damage_from {
+        name
+      }
+    }
+  }
+`);
+
+export default function PokemonTypeEffectiveness(props: {
+  pokemon: FragmentType<typeof PokemonTypeEffectivenessFragment>;
+}) {
+  const pokemon = getFragmentData(
+    PokemonTypeEffectivenessFragment,
+    props.pokemon
+  );
+
+  if (!pokemon) return null;
+
+  const type1 = pokemon.types[0] as TypeEffectivenessType;
+  const type2 = (pokemon.types[1] ?? null) as TypeEffectivenessType | null;
+  const typeEffects = getTypeEffectiveness(type1, type2);
+
+  return (
+    <section>
+      <h2 className="text-xl font-bold mb-4">Type Effectiveness</h2>
+      <p className="mb-4">
+        Effectiveness of each type on{" "}
+        {capitalizeFirstLetter(pokemon.name ?? "")}
+      </p>
+
+      <div className="grid gap-4">
+        <EffectivenessRow
+          label="0x"
+          types={typeEffects.zero}
+          bgColor="bg-[#2E3436]"
+        />
+        <EffectivenessRow
+          label="1/4x"
+          types={typeEffects.quarter}
+          bgColor="bg-[#7C0000]"
+        />
+        <EffectivenessRow
+          label="1/2x"
+          types={typeEffects.half}
+          bgColor="bg-[#A40000]"
+        />
+        <EffectivenessRow
+          label="2x"
+          types={typeEffects.two}
+          bgColor="bg-[#4E9A06]"
+        />
+        <EffectivenessRow
+          label="4x"
+          types={typeEffects.four}
+          bgColor="bg-[#73D216]"
+        />
+      </div>
+    </section>
+  );
+}
+
+function EffectivenessRow({
+  label,
+  types,
+  bgColor,
+}: {
+  label: string;
+  types: string[];
+  bgColor: string;
+}) {
+  if (types.length === 0) return null;
+
+  return (
+    <Row>
+      <div className="flex items-center justify-start">
+        <div
+          className={cn(
+            "w-[60px] h-8 px-2 py-1 text-white flex items-center justify-center rounded-[6px] text-sm font-medium",
+            bgColor
+          )}
+        >
+          {label}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        {types.map((type) => (
+          <TypeIcon key={`${type}-${label}`} type={type} />
+        ))}
+      </div>
+    </Row>
+  );
+}
+
+const TypeIcon = ({ type }: { type: string }) => {
+  const imgSrc = `https://raw.githubusercontent.com/jgarrow/pokedex/refs/heads/main/src/images/type-icons/${type}_icon_SwSh.png`;
+
+  return (
+    <div className="w-[45px] h-[45px] flex items-center justify-center">
+      <img src={imgSrc} alt={type} className="w-full h-full object-contain" />
+    </div>
+  );
+};
+
+type TypeEffectivenessType = Pick<
+  Type,
+  "name" | "double_damage_from" | "half_damage_from" | "no_damage_from"
+> &
+  Partial<Type>;
+
+export const getTypeEffectiveness = (
+  type1: TypeEffectivenessType,
+  type2: TypeEffectivenessType | null
+) => {
+  const effects = {
+    four: [] as string[],
+    two: [] as string[],
+    half: [] as string[],
+    quarter: [] as string[],
+    zero: [] as string[],
+  };
+
+  // just get list of strings with type names, filtering out undefined values
+  const type1Double = type1.double_damage_from
+    .map((type) => type.name)
+    .filter((name): name is string => name !== undefined && name !== null);
+  const type1Half = type1.half_damage_from
+    .map((type) => type.name)
+    .filter((name): name is string => name !== undefined && name !== null);
+  const type1Zero = type1.no_damage_from
+    .map((type) => type.name)
+    .filter((name): name is string => name !== undefined && name !== null);
+
+  if (type2) {
+    // just get list of strings with type names, filtering out undefined values
+    const type2Double = type2.double_damage_from
+      .map((type) => type.name)
+      .filter((name): name is string => name !== undefined && name !== null);
+    const type2Half = type2.half_damage_from
+      .map((type) => type.name)
+      .filter((name): name is string => name !== undefined && name !== null);
+    const type2Zero = type2.no_damage_from
+      .map((type) => type.name)
+      .filter((name): name is string => name !== undefined && name !== null);
+
+    // concat type1 and type2 arrays into 1
+    const allDoubles = type1Double.concat(type2Double);
+    const allHalves = type1Half.concat(type2Half);
+    const allZeros = type1Zero.concat(type2Zero);
+
+    // not really "deduping" doubles -- grabbing all of doubles that occur in both types and pushing them to the four times damage array
+    // otherwise it gets pushed into the two times array, unless it gets negated by a 1/2 or zero damage from the other type
+    const allDoublesDeduped = allDoubles.reduce((acc, curr) => {
+      // check if second type is half or zero and negates it
+      if (!allHalves.includes(curr) && !allZeros.includes(curr)) {
+        if (!acc.includes(curr)) {
+          acc.push(curr);
+        } else {
+          // if there's more than 1 of same type in allDoubles, that means both types had it and it should be bumped to four
+          effects.four.push(curr);
+        }
+      }
+
+      return acc;
+    }, [] as string[]);
+
+    // get rid of any types in two that are in four
+    effects.two = allDoublesDeduped.filter(
+      (type) => !effects.four.includes(type)
+    );
+
+    // not really "deduping" halves -- grabbing all of halves that occur in both types and pushing them to the quarter times damage array
+    // otherwise it gets pushed into the half array, unless it gets negated by a double or zero damage from the other type
+    const allHalvesDeduped = allHalves.reduce((acc, curr) => {
+      // check if second type is double or zero and negates it
+      if (!allDoubles.includes(curr) && !allZeros.includes(curr)) {
+        if (!acc.includes(curr)) {
+          acc.push(curr);
+        } else {
+          // if there's more than 1 of same type in allHalves, that means both types had it and it should be bumped to quarter
+          effects.quarter.push(curr);
+        }
+      }
+
+      return acc;
+    }, [] as string[]);
+
+    // get rid of any types in half that are in quarter
+    effects.half = allHalvesDeduped.filter(
+      (type) => !effects.quarter.includes(type)
+    );
+
+    // get rid of any duplicates in allZeros
+    effects.zero = [...new Set(allZeros)];
+  } else {
+    effects.two = type1Double;
+    effects.half = type1Half;
+    effects.zero = type1Zero;
+  }
+
+  return effects;
+};

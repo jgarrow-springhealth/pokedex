@@ -4,6 +4,7 @@ import type { GetSinglePokemonQuery } from "~/__generated__/gql/graphql";
 import PokemonOverviewDetails from "./overview";
 import PokemonStats from "./stats";
 import { useSearchParams } from "react-router";
+import PokemonTypeEffectiveness from "./type-effectiveness";
 
 export default function PokemonDetails({ pokemon }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,6 +36,7 @@ export default function PokemonDetails({ pokemon }) {
         {/* Stats Tab */}
         <TabsContent value="stats" className="space-y-3">
           <PokemonStats pokemon={pokemon} />
+          <PokemonTypeEffectiveness pokemon={pokemon} />
         </TabsContent>
 
         {/* Abilities Tab */}
