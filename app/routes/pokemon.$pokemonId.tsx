@@ -11,6 +11,7 @@ import InPartyIndicatorButton from "~/components/party-indicator-button";
 import { useGetParty } from "~/graphql/queries/get-party";
 import { TRAINER_ID } from "~/components/party-sidebar";
 import { useAddPokemonToParty } from "~/graphql/mutations/add-pokemon-to-party";
+import PokemonDetails from "~/components/pokemon-details/index";
 
 const getSinglePokemonDocument = gql(`
   query GetSinglePokemon($id: Int!) {
@@ -19,6 +20,7 @@ const getSinglePokemonDocument = gql(`
       name
       image
       ...PokemonBanner
+      ...PokemonOverviewDetails
       dominant_color {
         light
         dark
@@ -48,7 +50,7 @@ export function meta({ params }: Route.MetaArgs) {
   ];
 }
 
-export default function PokemonDetails() {
+export default function PokemonDetailsRoute() {
   const { pokemonId } = useParams();
   const { data, isLoading, error } = useGetSinglePokemon({
     id: Number(pokemonId),
@@ -119,6 +121,8 @@ export default function PokemonDetails() {
         </div>
 
         <PokemonBanner pokemon={pokemon} />
+        
+        <PokemonDetails pokemon={pokemon} />
       </div>
     </div>
   );

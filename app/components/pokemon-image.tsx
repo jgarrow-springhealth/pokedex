@@ -10,6 +10,7 @@ export default function PokemonImage({
   pokemon: PokemonImageProps;
 }) {
   const pokemonImage = usePokemonImage(pokemon.image, pokemon.id);
+  
   return (
     <img
       src={pokemonImage.src}

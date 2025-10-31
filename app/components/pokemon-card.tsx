@@ -22,14 +22,15 @@ export default function PokemonCard({
   trainerParty: PartyPokemon[];
   className?: string;
 }) {
+  if (!pokemon) return null;
+
   const { mutate: addToParty } = useAddPokemonToParty(TRAINER_ID);
+  const pokemonImage = usePokemonImage(pokemon?.image, pokemon?.id);
 
   const gradient1 = pokemon?.dominant_color?.light ?? "white";
   const gradient2 = pokemon?.dominant_color?.original ?? "gray";
   const gradient3 = pokemon?.dominant_color?.dark ?? "black";
 
-  // Use custom hook to handle image loading with fallback
-  const pokemonImage = usePokemonImage(pokemon.image, pokemon.id);
 
   // get count of number of times this pokemon is in the party
   // based on if pokemon.id is in trainerParty (trainerParty can have duplicates)

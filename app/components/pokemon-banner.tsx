@@ -1,8 +1,8 @@
+import cn from "~/utils/cn";
 import { gql } from "~/__generated__/gql";
 import { getFragmentData } from "~/__generated__/gql/fragment-masking";
-import type { FragmentType } from "~/__generated__/gql/fragment-masking";
-import cn from "~/utils/cn";
 import { usePokemonImage } from "~/hooks/use-pokemon-image";
+import type { FragmentType } from "~/__generated__/gql/fragment-masking";
 
 export const PokemonBannerFragment = gql(`
   fragment PokemonBanner on Pokemon {
@@ -21,11 +21,10 @@ export default function PokemonBanner(props: {
   pokemon: FragmentType<typeof PokemonBannerFragment> | undefined | null;
 }) {
   const pokemon = getFragmentData(PokemonBannerFragment, props.pokemon);
+  const pokemonImage = usePokemonImage(pokemon?.image, pokemon?.id);
 
   if (!pokemon) return null;
 
-  // Use custom hook to handle image loading with fallback
-  const pokemonImage = usePokemonImage(pokemon.image, pokemon.id);
 
   return (
     <div className="h-[50dvh] max-h-500px w-full relative flex flex-col items-center">

@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { memo, useMemo, useState, type FormEvent } from "react";
+import { memo, useMemo } from "react";
+import { Button } from "~/components/ui/button";
+import PageJumpInput from "./page-jump-input";
 
 interface PaginationProps {
   currentPage: number;
@@ -79,14 +81,15 @@ export const Pagination = memo(function Pagination({
   return (
     <div className="relative flex justify-between items-center mt-6 mb-6 w-full">
       <div className="flex items-center gap-3">
-        <button
+        <Button
           onClick={onPreviousPage}
           disabled={currentPage <= 1}
-          className="flex items-center gap-1 px-4 py-2 rounded-lg font-medium transition-all duration-200 bg-linear-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-105 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
+          variant="outline"
+          // className="rounded-lg bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-105 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
         >
           <ChevronLeft className="w-5 h-5" />
           Previous
-        </button>
+        </Button>
         <div className="flex items-center gap-2">
           <label
             htmlFor={`page-size-select-${idSuffix}`}
@@ -109,29 +112,13 @@ export const Pagination = memo(function Pagination({
       </div>
       <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2">
         {pageNumbers.map((pageNum, index) => {
-          if (pageNum === "...") {
-            return (
-              <span
-                key={`ellipsis-${index}`}
-                className="px-3 py-2 text-gray-500"
-              >
-                ...
-              </span>
-            );
-          }
-          const isCurrentPage = pageNum === currentPage;
           return (
-            <button
-              key={pageNum}
-              onClick={() => onPageChange(pageNum as number)}
-              className={`min-w-[40px] px-3 py-2 rounded-lg font-medium transition-all duration-200 ${
-                isCurrentPage
-                  ? "bg-blue-600 text-white shadow-md"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 hover:shadow-sm"
-              }`}
-            >
-              {pageNum}
-            </button>
+            <PageNumberButton
+              key={`${pageNum}-${index}`}
+              pageNum={pageNum}
+              onClick={onPageChange}
+              currentPage={currentPage}
+            />
           );
         })}
         <PageJumpInput
@@ -140,68 +127,39 @@ export const Pagination = memo(function Pagination({
           onPageChange={onPageChange}
         />
       </div>
-      <button
+      <Button
         onClick={onNextPage}
         disabled={currentPage >= totalPages}
-        className="flex items-center gap-1 px-4 py-2 rounded-lg font-medium transition-all duration-200 bg-linear-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-105 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
+        variant="outline"
+        // className="rounded-lg bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-105 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
       >
         Next <ChevronRight className="w-5 h-5" />
-      </button>
+      </Button>
     </div>
   );
 });
 
-interface PageJumpInputProps {
-  idSuffix: string;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-}
-
-const PageJumpInput = memo(function PageJumpInput({
-  idSuffix,
-  totalPages,
-  onPageChange,
-}: PageJumpInputProps) {
-  const [pageInput, setPageInput] = useState("");
-
-  const handlePageInputSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const pageNum = Number(pageInput);
-    if (pageNum >= 1 && pageNum <= totalPages) {
-      onPageChange(pageNum);
-      setPageInput("");
-    }
-  };
-
+function PageNumberButton({
+  pageNum,
+  onClick,
+  currentPage,
+}: {
+  pageNum: number | string;
+  onClick: (pageNum: number) => void;
+  currentPage: number;
+}) {
+  if (pageNum === "...") {
+    return <span className="px-3 py-2 text-gray-500">...</span>;
+  }
+  const isCurrentPage = pageNum === currentPage;
   return (
-    <div className="flex items-center gap-1 ml-3 pl-3 border-l-2 border-gray-300">
-      <form
-        onSubmit={handlePageInputSubmit}
-        className="flex items-center gap-2"
-      >
-        <label
-          htmlFor={`page-input-${idSuffix}`}
-          className="text-sm font-medium text-gray-700 whitespace-nowrap"
-        >
-          Go to:
-        </label>
-        <input
-          id={`page-input-${idSuffix}`}
-          type="number"
-          min="1"
-          max={totalPages}
-          value={pageInput}
-          onChange={(e) => setPageInput(e.target.value)}
-          placeholder="#"
-          className="w-16 px-3 py-2 text-center font-medium border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-        />
-        <button
-          type="submit"
-          className="px-3 py-2 font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 hover:shadow-md transition-all duration-200"
-        >
-          Go
-        </button>
-      </form>
-    </div>
+    <Button
+      key={pageNum}
+      onClick={() => onClick(pageNum as number)}
+      variant={isCurrentPage ? "outline" : "ghost"}
+      className="min-w-[40px]"
+    >
+      {pageNum}
+    </Button>
   );
-});
+}

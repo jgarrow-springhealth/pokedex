@@ -29,7 +29,9 @@ export default function PartySidebar() {
           {filteredParty.map((pokemon, index) => {
             return (
               <li key={`${pokemon?.id}-${index}`} className="w-[75px] h-[75px]">
-                <PokemonImage pokemon={pokemon} />
+                <Link to={`/pokemon/${pokemon?.id}`}>
+                  <PokemonImage pokemon={pokemon} />
+                </Link>
               </li>
             );
           })}
