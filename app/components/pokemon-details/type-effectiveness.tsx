@@ -1,8 +1,12 @@
 import { getFragmentData, gql, type FragmentType } from "~/__generated__/gql";
 import type { Type } from "~/__generated__/gql/graphql";
 import { capitalizeFirstLetter } from "~/lib/string-parsing";
-import { Row } from "./overview";
 import { cn } from "~/lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 
 export const PokemonTypeEffectivenessFragment = gql(`
   fragment PokemonTypeEffectiveness on Pokemon {
@@ -37,6 +41,25 @@ export default function PokemonTypeEffectiveness(props: {
   const type2 = (pokemon.types[1] ?? null) as TypeEffectivenessType | null;
   const typeEffects = getTypeEffectiveness(type1, type2);
 
+  const effectivenessColumns = [
+    { label: "0x", types: typeEffects.zero, bgColor: "bg-[#2E3436]" },
+    { label: "1/4x", types: typeEffects.quarter, bgColor: "bg-[#7C0000]" },
+    { label: "1/2x", types: typeEffects.half, bgColor: "bg-[#A40000]" },
+    { label: "2x", types: typeEffects.two, bgColor: "bg-[#4E9A06]" },
+    { label: "4x", types: typeEffects.four, bgColor: "bg-[#73D216]" },
+  ];
+
+  // Filter out columns with no types
+  const nonEmptyColumns = effectivenessColumns.filter(
+    (col) => col.types.length > 0
+  );
+
+  // Find the maximum number of types in any column to determine grid rows
+  const maxTypes = Math.max(
+    ...nonEmptyColumns.map((col) => col.types.length),
+    0
+  );
+
   return (
     <section>
       <h2 className="text-xl font-bold mb-4">Type Effectiveness</h2>
@@ -45,76 +68,69 @@ export default function PokemonTypeEffectiveness(props: {
         {capitalizeFirstLetter(pokemon.name ?? "")}
       </p>
 
-      <div className="grid gap-4">
-        <EffectivenessRow
-          label="0x"
-          types={typeEffects.zero}
-          bgColor="bg-[#2E3436]"
-        />
-        <EffectivenessRow
-          label="1/4x"
-          types={typeEffects.quarter}
-          bgColor="bg-[#7C0000]"
-        />
-        <EffectivenessRow
-          label="1/2x"
-          types={typeEffects.half}
-          bgColor="bg-[#A40000]"
-        />
-        <EffectivenessRow
-          label="2x"
-          types={typeEffects.two}
-          bgColor="bg-[#4E9A06]"
-        />
-        <EffectivenessRow
-          label="4x"
-          types={typeEffects.four}
-          bgColor="bg-[#73D216]"
-        />
-      </div>
+      {nonEmptyColumns.length > 0 && (
+        <div className="w-full">
+          {/* Header row with labels */}
+          <div className="grid grid-cols-5 gap-4 pb-4">
+            {nonEmptyColumns.map((col) => (
+              <div key={col.label} className="flex items-center justify-center">
+                <div
+                  className={cn(
+                    "w-[60px] h-8 px-2 py-1 text-white flex items-center justify-center rounded-[6px] text-sm font-medium",
+                    col.bgColor
+                  )}
+                >
+                  {col.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Type icons rows */}
+          {Array.from({ length: maxTypes }).map((_, rowIndex) => (
+            <div
+              key={rowIndex}
+              className="grid grid-cols-5 gap-4 border-b border-gray-200 py-2 items-center"
+            >
+              {nonEmptyColumns.map((col) => (
+                <div
+                  key={`${col.label}-${rowIndex}`}
+                  className="flex items-center justify-center"
+                >
+                  {col.types[rowIndex] ? (
+                    <TypeIcon type={col.types[rowIndex]} />
+                  ) : (
+                    <div className="w-[40px] h-[40px]" />
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
-function EffectivenessRow({
-  label,
-  types,
-  bgColor,
-}: {
-  label: string;
-  types: string[];
-  bgColor: string;
-}) {
-  if (types.length === 0) return null;
-
-  return (
-    <Row>
-      <div className="flex items-center justify-start">
-        <div
-          className={cn(
-            "w-[60px] h-8 px-2 py-1 text-white flex items-center justify-center rounded-[6px] text-sm font-medium",
-            bgColor
-          )}
-        >
-          {label}
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2 items-center">
-        {types.map((type) => (
-          <TypeIcon key={`${type}-${label}`} type={type} />
-        ))}
-      </div>
-    </Row>
-  );
-}
-
+// TODO: make each icon a link to the type page
 const TypeIcon = ({ type }: { type: string }) => {
   const imgSrc = `https://raw.githubusercontent.com/jgarrow/pokedex/refs/heads/main/src/images/type-icons/${type}_icon_SwSh.png`;
 
   return (
-    <div className="w-[45px] h-[45px] flex items-center justify-center">
-      <img src={imgSrc} alt={type} className="w-full h-full object-contain" />
-    </div>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div className="w-[40px] h-[40px] flex items-center justify-center cursor-pointer">
+          <img
+            src={imgSrc}
+            alt={type}
+            className="w-full h-full object-contain"
+          />
+        </div>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>{capitalizeFirstLetter(type)}</p>
+      </TooltipContent>
+    </Tooltip>
   );
 };
 
