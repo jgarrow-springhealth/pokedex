@@ -7,7 +7,7 @@ export default function PokemonDetails({ pokemon }) {
   return (
     <div className="relative overflow-y-scroll w-full h-full max-h-full mx-auto bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-2xl p-6">
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="sticky top-0 w-full grid grid-cols-5 mb-6">
+        <TabsList className="sticky top-0 w-full grid grid-cols-4 mb-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="stats">Stats</TabsTrigger>
           <TabsTrigger value="evolution">Evolution</TabsTrigger>

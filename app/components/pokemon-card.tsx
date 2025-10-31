@@ -6,6 +6,7 @@ import { TRAINER_ID, type PartyPokemon } from "./party-sidebar";
 import AddToPartyButton from "./add-to-party-button";
 import InPartyIndicatorButton from "./party-indicator-button";
 import { usePokemonImage } from "~/hooks/use-pokemon-image";
+import { capitalizeFirstLetter } from "~/lib/string-parsing";
 
 type PokemonCardPokemon = Pick<
   Pokemon,
@@ -24,13 +25,15 @@ export default function PokemonCard({
 }) {
   if (!pokemon) return null;
 
-  const { mutate: addToParty } = useAddPokemonToParty(TRAINER_ID);
+  const { mutate: addToParty } = useAddPokemonToParty(
+    TRAINER_ID,
+    trainerParty.length
+  );
   const pokemonImage = usePokemonImage(pokemon?.image, pokemon?.id);
 
   const gradient1 = pokemon?.dominant_color?.light ?? "white";
   const gradient2 = pokemon?.dominant_color?.original ?? "gray";
   const gradient3 = pokemon?.dominant_color?.dark ?? "black";
-
 
   // get count of number of times this pokemon is in the party
   // based on if pokemon.id is in trainerParty (trainerParty can have duplicates)
@@ -40,17 +43,19 @@ export default function PokemonCard({
 
   return (
     <div className="relative group">
-      <div className="absolute z-10 top-[6px] left-[6px] opacity-0 group-hover:opacity-100 transition-opacity">
-        <AddToPartyButton
-          pokemonName={pokemon?.name ?? ""}
-          onClick={() => {
-            addToParty({
-              trainerId: TRAINER_ID,
-              pokemonId: pokemon.id as number,
-            });
-          }}
-        />
-      </div>
+      {trainerParty.length < 6 ? (
+        <div className="absolute z-10 top-[6px] left-[6px] opacity-0 group-hover:opacity-100 transition-opacity">
+          <AddToPartyButton
+            pokemonName={pokemon?.name ?? ""}
+            onClick={() => {
+              addToParty({
+                trainerId: TRAINER_ID,
+                pokemonId: pokemon.id as number,
+              });
+            }}
+          />
+        </div>
+      ) : null}
 
       <div
         className="absolute z-10 flex flex-col space-y-2"
@@ -63,7 +68,7 @@ export default function PokemonCard({
           ? partyCountArr.map((partyMon, i) => (
               <InPartyIndicatorButton
                 key={`party-${partyMon?.id}-${i}`}
-                pokemonName={pokemon?.name ?? ""}
+                pokemonName={capitalizeFirstLetter(pokemon?.name ?? "")}
                 pokemonId={partyMon!.id as number}
               />
             ))

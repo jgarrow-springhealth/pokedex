@@ -46,11 +46,7 @@ const PageJumpInput = memo(function PageJumpInput({
           placeholder="#"
           className="w-16 px-3 py-2 text-center font-medium border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
         />
-        <Button
-          type="submit"
-          variant="secondary"
-          // className="rounded-lg bg-blue-600 hover:bg-blue-700 hover:shadow-md"
-        >
+        <Button type="submit" variant="secondary">
           Go
         </Button>
       </form>

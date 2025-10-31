@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { graphqlClient } from "~/lib/graphql-client";
 import { gql } from "~/__generated__/gql";
 import PokemonBanner from "~/components/pokemon-banner";
@@ -12,6 +12,8 @@ import { useGetParty } from "~/graphql/queries/get-party";
 import { TRAINER_ID } from "~/components/party-sidebar";
 import { useAddPokemonToParty } from "~/graphql/mutations/add-pokemon-to-party";
 import PokemonDetails from "~/components/pokemon-details/index";
+import { CircleArrowLeft } from "lucide-react";
+import { capitalizeFirstLetter } from "~/lib/string-parsing";
 
 const getSinglePokemonDocument = gql(`
   query GetSinglePokemon($id: Int!) {
@@ -56,7 +58,10 @@ export default function PokemonDetailsRoute() {
     id: Number(pokemonId),
   });
   const { data: trainerData } = useGetParty({ id: TRAINER_ID });
-  const { mutate: addToParty } = useAddPokemonToParty(TRAINER_ID);
+  const { mutate: addToParty } = useAddPokemonToParty(
+    TRAINER_ID,
+    trainerData?.trainer?.party?.length ?? 0
+  );
 
   if (error) {
     console.error("GraphQL Error:", error);
@@ -89,17 +94,27 @@ export default function PokemonDetailsRoute() {
     >
       <div className="w-full h-full px-8">
         <div className="absolute z-10 top-[32px] left-[32px]">
-          <AddToPartyButton
-            pokemonName={pokemon?.name ?? ""}
-            onClick={() => {
-              addToParty({
-                trainerId: TRAINER_ID,
-                pokemonId: pokemon.id as number,
-              });
-            }}
-            className="w-[50px] h-[50px] hover:scale-110 transform transition-transform duration-200"
-          />
+          <Link
+            to="/pokemon"
+            className="block w-[50px] h-[50px] hover:scale-110 transform transition-transform duration-200 hover:cursor-pointer"
+          >
+            <CircleArrowLeft className="w-full h-full text-gray-500 fill-white" />
+          </Link>
         </div>
+        {/* {trainerParty.length < 6 ? (
+          <div className="absolute z-10 top-[32px] left-[32px]">
+            <AddToPartyButton
+              pokemonName={pokemon?.name ?? ""}
+              onClick={() => {
+                addToParty({
+                  trainerId: TRAINER_ID,
+                  pokemonId: pokemon.id as number,
+                });
+              }}
+              className="w-[50px] h-[50px] hover:scale-110 transform transition-transform duration-200"
+            />
+          </div>
+        ) : null} */}
         <div
           className="absolute z-10 flex flex-col space-y-3"
           style={{
@@ -112,7 +127,7 @@ export default function PokemonDetailsRoute() {
                 <InPartyIndicatorButton
                   key={`party-${partyMon?.id}-${i}`}
                   id={`party-${partyMon?.id}-${i}`}
-                  pokemonName={pokemon?.name ?? ""}
+                  pokemonName={capitalizeFirstLetter(pokemon?.name ?? "")}
                   pokemonId={partyMon!.id as number}
                   className="w-[50px] h-[50px] relative hover:scale-110 transform transition-transform duration-200"
                 />
@@ -127,7 +142,7 @@ export default function PokemonDetailsRoute() {
 
           <div className="flex place-items-center w-1/2 h-[calc(100dvh-96px-32px)] mt-24">
             <PokemonDetails pokemon={pokemon} />
-          </div>                        
+          </div>
         </div>
       </div>
     </div>

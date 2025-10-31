@@ -5,8 +5,10 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 import { QueryProvider } from "./lib/query-provider";
+import PartySidebar from "./components/party-sidebar";
 
 import type { Route } from "./+types/root";
 
@@ -45,9 +47,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const location = useLocation();
+  const showSidebar = location.pathname === "/pokemon";
+
   return (
     <QueryProvider>
-      <Outlet />
+      <div className="flex w-full h-full">
+        {showSidebar && <PartySidebar />}
+        <div className={showSidebar ? "flex-1" : "w-full"}>
+          <Outlet />
+        </div>
+      </div>
     </QueryProvider>
   );
 }

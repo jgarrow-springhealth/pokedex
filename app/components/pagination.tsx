@@ -85,7 +85,6 @@ export const Pagination = memo(function Pagination({
           onClick={onPreviousPage}
           disabled={currentPage <= 1}
           variant="outline"
-          // className="rounded-lg bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-105 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
         >
           <ChevronLeft className="w-5 h-5" />
           Previous
@@ -131,7 +130,6 @@ export const Pagination = memo(function Pagination({
         onClick={onNextPage}
         disabled={currentPage >= totalPages}
         variant="outline"
-        // className="rounded-lg bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-105 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
       >
         Next <ChevronRight className="w-5 h-5" />
       </Button>

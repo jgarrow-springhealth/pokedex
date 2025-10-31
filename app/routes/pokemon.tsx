@@ -1,11 +1,8 @@
 import type { Route } from "./+types/pokemon";
-import { useState, useMemo, memo } from "react";
+import { useState, useMemo, memo, useCallback } from "react";
 import type { SearchPokemonListQueryVariables } from "~/__generated__/gql/graphql";
 import PokemonCard from "~/components/pokemon-card";
-import PartySidebar, {
-  TRAINER_ID,
-  type PartyPokemon,
-} from "~/components/party-sidebar";
+import { TRAINER_ID, type PartyPokemon } from "~/components/party-sidebar";
 import { useGetParty } from "~/graphql/queries/get-party";
 import { useGetPokemonList } from "~/graphql/queries/get-pokemon-list";
 import { useSearchPokemonList } from "~/graphql/queries/search-pokemon-list";
@@ -79,19 +76,7 @@ const PokemonList = memo(function PokemonList({
 });
 
 export default function Pokemon() {
-  const {
-    page,
-    pageSize,
-    searchQuery,
-    goToPage,
-    goToNextPage,
-    goToPreviousPage,
-    setPageSize,
-    setSearch,
-    clearSearch,
-  } = usePokemonListParams();
-
-  const [searchInput, setSearchInput] = useState(searchQuery);
+  const { page, pageSize, searchQuery } = usePokemonListParams();
   const isSearching = !!searchQuery;
 
   // Determine if search query is a number (nat_dex_number) or a name
@@ -102,9 +87,10 @@ export default function Pokemon() {
       : { name: searchQuery };
   }, [searchQuery]);
 
-  const { data: partyData } = useGetParty({ id: TRAINER_ID });
+  const { data: partyData, isLoading: isPartyLoading } = useGetParty({
+    id: TRAINER_ID,
+  });
 
-  // Process party data
   const filteredParty = useMemo(() => {
     const trainerParty = partyData?.trainer?.party ?? [];
     return trainerParty.filter(Boolean) as PartyPokemon[];
@@ -117,23 +103,12 @@ export default function Pokemon() {
     totalPages,
   } = usePokemonList(isSearching, searchVariables, page, pageSize);
 
-  // Handlers
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearch(searchInput);
-  };
-
-  const handleClearSearch = () => {
-    setSearchInput("");
-    clearSearch();
-  };
-
   // Early returns for loading and error states
   if (error) {
     return <ErrorDisplay error={error as Error} />;
   }
 
-  if (isLoading) {
+  if (isLoading || isPartyLoading) {
     return <div>Loading...</div>;
   }
 
@@ -142,9 +117,54 @@ export default function Pokemon() {
   }
 
   return (
-    <div className="w-full h-full min-h-dvh flex">
-      <PartySidebar />
-      <div className="py-8 px-6 w-[calc(100%-100px)] h-dvh overflow-y-scroll">
+    <PokemonListContent
+      trainerParty={filteredParty}
+      pokemonList={pokemonList}
+      totalPages={totalPages}
+    />
+  );
+}
+
+function PokemonListContent({
+  trainerParty,
+  pokemonList,
+  totalPages,
+}: {
+  trainerParty: PartyPokemon[];
+  pokemonList: any[];
+  totalPages: number;
+}) {
+  const {
+    page,
+    pageSize,
+    searchQuery,
+    goToPage,
+    goToNextPage,
+    goToPreviousPage,
+    setPageSize,
+    setSearch,
+    clearSearch,
+  } = usePokemonListParams();
+  const [searchInput, setSearchInput] = useState(searchQuery);
+  const isSearching = !!searchQuery;
+
+  // Handlers
+  const handleSearchSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      setSearch(searchInput);
+    },
+    [setSearch, searchInput]
+  );
+
+  const handleClearSearch = useCallback(() => {
+    setSearchInput("");
+    clearSearch();
+  }, [clearSearch]);
+
+  return (
+    <div className="w-full h-full min-h-dvh">
+      <div className="py-8 px-6 w-full h-dvh overflow-y-scroll">
         <h1 className="text-2xl text-center uppercase font-semibold">
           Pokédex
         </h1>
@@ -180,7 +200,7 @@ export default function Pokemon() {
           ) : (
             <PokemonList
               pokemonList={pokemonList}
-              filteredParty={filteredParty}
+              filteredParty={trainerParty}
             />
           )}
 

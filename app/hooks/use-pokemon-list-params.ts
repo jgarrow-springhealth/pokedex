@@ -21,13 +21,18 @@ export function usePokemonListParams() {
 
   const updateParams = useCallback(
     (updates: Partial<PokemonListParams>) => {
-      setParams({
-        page: String(updates.page ?? currentParams.page),
-        pageSize: String(updates.pageSize ?? currentParams.pageSize),
-        ...(updates.searchQuery !== undefined && { search: updates.searchQuery }),
+      setParams((prev) => {
+        const currentPage = Number(prev.get("page")) || 1;
+        const currentPageSize = Number(prev.get("pageSize")) || 20;
+        
+        return {
+          page: String(updates.page ?? currentPage),
+          pageSize: String(updates.pageSize ?? currentPageSize),
+          ...(updates.searchQuery !== undefined && { search: updates.searchQuery }),
+        };
       });
     },
-    [currentParams, setParams]
+    [setParams]
   );
 
   const goToPage = useCallback(
@@ -38,14 +43,27 @@ export function usePokemonListParams() {
   );
 
   const goToNextPage = useCallback(() => {
-    updateParams({ page: currentParams.page + 1 });
-  }, [updateParams, currentParams.page]);
+    setParams((prev) => {
+      const currentPage = Number(prev.get("page")) || 1;
+      return {
+        ...Object.fromEntries(prev.entries()),
+        page: String(currentPage + 1),
+      };
+    });
+  }, [setParams]);
 
   const goToPreviousPage = useCallback(() => {
-    if (currentParams.page > 1) {
-      updateParams({ page: currentParams.page - 1 });
-    }
-  }, [updateParams, currentParams.page]);
+    setParams((prev) => {
+      const currentPage = Number(prev.get("page")) || 1;
+      if (currentPage > 1) {
+        return {
+          ...Object.fromEntries(prev.entries()),
+          page: String(currentPage - 1),
+        };
+      }
+      return Object.fromEntries(prev.entries());
+    });
+  }, [setParams]);
 
   const setPageSize = useCallback(
     (pageSize: number) => {

@@ -18,12 +18,19 @@ export const ADD_POKEMON_TO_PARTY = gql(`
   }
 `);
 
-export const useAddPokemonToParty = (trainerId: number) => {
+export const useAddPokemonToParty = (
+  trainerId: number,
+  currentPartyLength: number
+) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (queryVariables: MutationAddPokemonToPartyArgs) =>
-      graphqlClient.request(ADD_POKEMON_TO_PARTY, queryVariables),
+    mutationFn: async (queryVariables: MutationAddPokemonToPartyArgs) => {
+      if (currentPartyLength < 6) {
+        return graphqlClient.request(ADD_POKEMON_TO_PARTY, queryVariables);
+      }
+      return null;
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["party", trainerId],
