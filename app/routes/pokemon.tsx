@@ -12,6 +12,7 @@ import { useSearchPokemonList } from "~/graphql/queries/search-pokemon-list";
 import { SearchBar } from "~/components/search-bar";
 import { Pagination } from "~/components/pagination";
 import { usePokemonListParams } from "~/hooks/use-pokemon-list-params";
+import { usePokemonList } from "~/hooks/use-pokemon-list";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -20,7 +21,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-const TOTAL_POKEMON_COUNT = 1025; // Gen 1-9
+export const TOTAL_POKEMON_COUNT = 1025; // Gen 1-9
 
 const ErrorDisplay = memo(function ErrorDisplay({ error }: { error: Error }) {
   return (
@@ -69,52 +70,13 @@ const PokemonList = memo(function PokemonList({
   return (
     <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
       {pokemonList.map((pokemon) => (
-        <li key={pokemon?.id}>
+        <li key={`${pokemon?.id}-${pokemon?.name}`}>
           <PokemonCard pokemon={pokemon as any} trainerParty={filteredParty} />
         </li>
       ))}
     </ul>
   );
 });
-
-const usePokemonList = (
-  isSearching: boolean,
-  searchVariables: SearchPokemonListQueryVariables,
-  page: number,
-  pageSize: number
-) => {
-  const {
-    data: searchData,
-    isLoading: isSearchLoading,
-    error: searchError,
-  } = useSearchPokemonList(searchVariables, { enabled: isSearching });
-
-  const {
-    data: listData,
-    isLoading: isListLoading,
-    error: listError,
-  } = useGetPokemonList(
-    {
-      page,
-      pageSize,
-    },
-    { enabled: !isSearching }
-  );
-
-  const totalNumPokemon =
-    isSearching && searchData?.searchForPokemon
-      ? searchData?.searchForPokemon?.length
-      : TOTAL_POKEMON_COUNT;
-
-  return {
-    isLoading: isSearching ? isSearchLoading : isListLoading,
-    error: isSearching ? searchError : listError,
-    data: isSearching
-      ? searchData?.searchForPokemon || []
-      : listData?.allPokemon || [],
-    totalPages: Math.ceil(totalNumPokemon / pageSize),
-  };
-};
 
 export default function Pokemon() {
   const {
@@ -130,8 +92,6 @@ export default function Pokemon() {
   } = usePokemonListParams();
 
   const [searchInput, setSearchInput] = useState(searchQuery);
-
-  // Determine if we're in search mode
   const isSearching = !!searchQuery;
 
   // Determine if search query is a number (nat_dex_number) or a name
@@ -142,29 +102,7 @@ export default function Pokemon() {
       : { name: searchQuery };
   }, [searchQuery]);
 
-  // Query hooks
-  // const {
-  //   data: searchData,
-  //   isLoading: isSearchLoading,
-  //   error: searchError,
-  // } = useSearchPokemonList(searchVariables, { enabled: isSearching });
-
-  // const {
-  //   data: listData,
-  //   isLoading: isListLoading,
-  //   error: listError,
-  // } = useGetPokemonList(
-  //   {
-  //     page,
-  //     pageSize,
-  //   },
-  //   { enabled: !isSearching }
-  // );
   const { data: partyData } = useGetParty({ id: TRAINER_ID });
-
-  // Determine which data to use based on whether we're searching
-  // const isLoading = isSearching ? isSearchLoading : isListLoading;
-  // const error = isSearching ? searchError : listError;
 
   // Process party data
   const filteredParty = useMemo(() => {
@@ -172,7 +110,6 @@ export default function Pokemon() {
     return trainerParty.filter(Boolean) as PartyPokemon[];
   }, [partyData]);
 
-  // Get pokemon list based on whether we're searching or paginating
   const {
     data: pokemonList,
     isLoading,
@@ -222,7 +159,7 @@ export default function Pokemon() {
         />
 
         <div className="flex flex-col">
-          {!isSearching && (
+          {!isSearching && pokemonList.length > 0 && (
             <Pagination
               currentPage={page}
               pageSize={pageSize}

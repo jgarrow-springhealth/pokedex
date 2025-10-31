@@ -15,7 +15,7 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  */
 type Documents = {
     "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    image\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n": typeof types.PokemonBannerFragmentDoc,
-    "\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n": typeof types.PokemonOverviewDetailsFragmentDoc,
+    "\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n      is_hidden\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n": typeof types.PokemonOverviewDetailsFragmentDoc,
     "\n  mutation addToParty($trainerId: Int!, $pokemonId: Int!) {\n    addPokemonToParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": typeof types.AddToPartyDocument,
     "\n  mutation deleteFromParty($trainerId: Int!, $pokemonId: Int!) {\n    removePokemonFromParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": typeof types.DeleteFromPartyDocument,
     "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        image\n      }\n    }\n  }\n": typeof types.GetPartyDocument,
@@ -27,7 +27,7 @@ type Documents = {
 };
 const documents: Documents = {
     "\n  fragment PokemonBanner on Pokemon {\n    id\n    name\n    image\n    nat_dex_num\n    types {\n      id\n      name\n    }\n  }\n": types.PokemonBannerFragmentDoc,
-    "\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n": types.PokemonOverviewDetailsFragmentDoc,
+    "\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n      is_hidden\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n": types.PokemonOverviewDetailsFragmentDoc,
     "\n  mutation addToParty($trainerId: Int!, $pokemonId: Int!) {\n    addPokemonToParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": types.AddToPartyDocument,
     "\n  mutation deleteFromParty($trainerId: Int!, $pokemonId: Int!) {\n    removePokemonFromParty(trainerId: $trainerId, pokemonId: $pokemonId) {\n      id\n    }\n  }\n": types.DeleteFromPartyDocument,
     "\n  query GetParty($id: Int!) {\n    trainer(id: $id) {\n      id\n      name\n      party {\n        id\n        image\n      }\n    }\n  }\n": types.GetPartyDocument,
@@ -59,7 +59,7 @@ export function gql(source: "\n  fragment PokemonBanner on Pokemon {\n    id\n  
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n"): (typeof documents)["\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n"];
+export function gql(source: "\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n      is_hidden\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n"): (typeof documents)["\n  fragment PokemonOverviewDetails on Pokemon {\n    height\n    weight\n    genus\n    abilities {\n      id\n      name\n      is_hidden\n    }\n    egg_groups {\n      id\n      name\n    }\n    gender_rate\n    capture_rate\n    growth_rate\n    base_experience\n    base_happiness\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

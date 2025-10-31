@@ -6,10 +6,12 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { QueryProvider } from "./lib/query-provider";
 
 import type { Route } from "./+types/root";
+
+import "@fontsource/ubuntu";
 import "./app.css";
-import { QueryProvider } from "./lib/query-provider";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },

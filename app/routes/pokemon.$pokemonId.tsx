@@ -82,12 +82,12 @@ export default function PokemonDetailsRoute() {
 
   return (
     <div
-      className="mx-auto relative w-full h-full min-h-[100dvh]"
+      className="mx-auto relative w-full h-[100dvh] overflow-hidden"
       style={{
         background: `linear-gradient(45deg, ${gradient1}, ${gradient2}, ${gradient3})`,
       }}
     >
-      <div className="w-full h-full min-h-[100dvh] py-16 px-8">
+      <div className="w-full h-full px-8">
         <div className="absolute z-10 top-[32px] left-[32px]">
           <AddToPartyButton
             pokemonName={pokemon?.name ?? ""}
@@ -120,9 +120,15 @@ export default function PokemonDetailsRoute() {
             : null}
         </div>
 
-        <PokemonBanner pokemon={pokemon} />
-        
-        <PokemonDetails pokemon={pokemon} />
+        <div className="flex justify-between align-center gap-8">
+          <div className="flex justify-center w-1/2">
+            <PokemonBanner pokemon={pokemon} />
+          </div>
+
+          <div className="flex place-items-center w-1/2 h-[calc(100dvh-96px-32px)] mt-24">
+            <PokemonDetails pokemon={pokemon} />
+          </div>                        
+        </div>
       </div>
     </div>
   );

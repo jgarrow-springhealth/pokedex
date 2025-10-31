@@ -55,6 +55,10 @@ export function QueryProvider({ children }: QueryProviderProps) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
+      {/* Add DevTools only in development */}
+      {/* {typeof window !== 'undefined' && process.env.NODE_ENV === 'development' && (
+        <ReactQueryDevtools initialIsOpen={false} />
+      )} */}
     </QueryClientProvider>
   );
 }

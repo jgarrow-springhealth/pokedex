@@ -5,9 +5,9 @@ import PokemonOverviewDetails from "./overview";
 
 export default function PokemonDetails({ pokemon }) {
   return (
-    <div className="max-w-4xl mx-auto mt-8 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-2xl p-6">
+    <div className="relative overflow-y-scroll w-full h-full max-h-full mx-auto bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-2xl p-6">
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="w-full grid grid-cols-5 mb-6">
+        <TabsList className="sticky top-0 w-full grid grid-cols-5 mb-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="stats">Stats</TabsTrigger>
           <TabsTrigger value="evolution">Evolution</TabsTrigger>
@@ -17,67 +17,6 @@ export default function PokemonDetails({ pokemon }) {
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-4">
           <PokemonOverviewDetails pokemon={pokemon} />
-          {/* <div className="grid grid-cols-2 gap-4">
-            <InfoCard
-              label="Height"
-              value={`${pokemon.height ? pokemon.height / 10 : "N/A"} m`}
-            />
-            <InfoCard
-              label="Weight"
-              value={`${pokemon.weight ? pokemon.weight / 10 : "N/A"} kg`}
-            />
-            <InfoCard label="Genus" value={pokemon.genus || "N/A"} />
-            <InfoCard label="Generation" value={pokemon.generation || "N/A"} />
-            <InfoCard
-              label="Base Experience"
-              value={pokemon.base_experience?.toString() || "N/A"}
-            />
-            <InfoCard
-              label="Base Happiness"
-              value={pokemon.base_happiness?.toString() || "N/A"}
-            />
-            <InfoCard
-              label="Capture Rate"
-              value={pokemon.capture_rate?.toString() || "N/A"}
-            />
-            <InfoCard
-              label="Growth Rate"
-              value={pokemon.growth_rate || "N/A"}
-            />
-            <InfoCard
-              label="Gender Rate"
-              value={
-                pokemon.gender_rate === -1
-                  ? "Genderless"
-                  : pokemon.gender_rate
-                    ? `${((pokemon.gender_rate * 100) / 8).toFixed(1)}% Female`
-                    : "N/A"
-              }
-            />
-            <InfoCard
-              label="Hatch Counter"
-              value={pokemon.hatch_counter?.toString() || "N/A"}
-            />
-          </div> */}
-
-          {/* Egg Groups */}
-          {/* {pokemon.egg_groups && pokemon.egg_groups.length > 0 && (
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-                Egg Groups
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {pokemon.egg_groups.map((group) => (
-                  <span
-                    key={group?.id}
-                    className="px-3 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-sm font-medium capitalize"
-                  >
-                    {group?.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )} */}
         </TabsContent>
 
         {/* Stats Tab */}

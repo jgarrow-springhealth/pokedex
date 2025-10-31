@@ -4,13 +4,7 @@ import {
   capitalizeWords,
   replaceHyphensWithSpaces,
 } from "~/lib/string-parsing";
-import {
-  cn,
-  decimetersToMeters,
-  hectogramsToKg,
-  kgToPounds,
-  metersToFeet,
-} from "~/lib/utils";
+import { cn, kgToPounds, metersToFeet } from "~/lib/utils";
 
 export const PokemonOverviewDetailsFragment = gql(`
   fragment PokemonOverviewDetails on Pokemon {
@@ -20,6 +14,7 @@ export const PokemonOverviewDetailsFragment = gql(`
     abilities {
       id
       name
+      is_hidden
     }
     egg_groups {
       id
@@ -62,6 +57,7 @@ export default function PokemonOverviewDetails(props: {
                 // TODO: make these links to the ability details page
                 <div key={ability.id} className="text-md">
                   {ability.name}
+                  {ability.is_hidden ? " (hidden)" : ""}
                 </div>
               ))}
             </RowContent>
@@ -70,16 +66,14 @@ export default function PokemonOverviewDetails(props: {
           <Row>
             <RowTitle>Height</RowTitle>
             <RowContent>
-              {decimetersToMeters(pokemon.height ?? 0)}m (
-              {metersToFeet(pokemon.height ?? 0 * 0.1)})
+              {pokemon.height ?? 0}m ({metersToFeet(pokemon.height ?? 0)})
             </RowContent>
           </Row>
 
           <Row>
             <RowTitle>Weight</RowTitle>
             <RowContent>
-              {hectogramsToKg(pokemon.weight ?? 0)}kg (
-              {kgToPounds(pokemon.weight ?? 0 * 0.1)}
+              {pokemon.weight ?? 0}kg ({kgToPounds(pokemon.weight ?? 0)}
               lbs)
             </RowContent>
           </Row>
