@@ -2,11 +2,24 @@ import { gql } from "~/__generated__/gql";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import type { GetSinglePokemonQuery } from "~/__generated__/gql/graphql";
 import PokemonOverviewDetails from "./overview";
+import PokemonStats from "./stats";
+import { useSearchParams } from "react-router";
 
 export default function PokemonDetails({ pokemon }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") || "overview";
+
+  const handleTabChange = (value: string) => {
+    setSearchParams((prev) => {
+      const newParams = new URLSearchParams(prev);
+      newParams.set("tab", value);
+      return newParams;
+    });
+  };
+
   return (
     <div className="relative overflow-y-scroll w-full h-full max-h-full mx-auto bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-2xl p-6">
-      <Tabs defaultValue="overview" className="w-full">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
         <TabsList className="sticky top-0 w-full grid grid-cols-4 mb-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="stats">Stats</TabsTrigger>
@@ -21,59 +34,7 @@ export default function PokemonDetails({ pokemon }) {
 
         {/* Stats Tab */}
         <TabsContent value="stats" className="space-y-3">
-          {pokemon.base_stats ? (
-            <>
-              <StatBar
-                label="HP"
-                value={pokemon.base_stats.hp || 0}
-                color="bg-red-500"
-              />
-              <StatBar
-                label="Attack"
-                value={pokemon.base_stats.attack || 0}
-                color="bg-orange-500"
-              />
-              <StatBar
-                label="Defense"
-                value={pokemon.base_stats.defense || 0}
-                color="bg-yellow-500"
-              />
-              <StatBar
-                label="Sp. Attack"
-                value={pokemon.base_stats.special_attack || 0}
-                color="bg-blue-500"
-              />
-              <StatBar
-                label="Sp. Defense"
-                value={pokemon.base_stats.special_defense || 0}
-                color="bg-green-500"
-              />
-              <StatBar
-                label="Speed"
-                value={pokemon.base_stats.speed || 0}
-                color="bg-pink-500"
-              />
-              <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                <div className="flex justify-between items-center">
-                  <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    Total
-                  </span>
-                  <span className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                    {(pokemon.base_stats.hp || 0) +
-                      (pokemon.base_stats.attack || 0) +
-                      (pokemon.base_stats.defense || 0) +
-                      (pokemon.base_stats.special_attack || 0) +
-                      (pokemon.base_stats.special_defense || 0) +
-                      (pokemon.base_stats.speed || 0)}
-                  </span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-600 dark:text-gray-400">
-              No stats available
-            </p>
-          )}
+          <PokemonStats pokemon={pokemon} />
         </TabsContent>
 
         {/* Abilities Tab */}

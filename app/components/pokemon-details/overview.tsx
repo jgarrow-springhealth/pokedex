@@ -147,12 +147,12 @@ export default function PokemonOverviewDetails(props: {
   );
 }
 
-function Row(props: React.HTMLAttributes<HTMLDivElement>) {
+export function Row(props: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       {...props}
       className={cn(
-        "grid gap-4 grid-cols-[125px_1fr] border-b border-gray-200 pb-8 pt-4",
+        "grid gap-4 grid-cols-[125px_1fr] border-b border-gray-200 pb-4",
         props?.className ?? ""
       )}
     >
@@ -161,7 +161,7 @@ function Row(props: React.HTMLAttributes<HTMLDivElement>) {
   );
 }
 
-function RowTitle(props: React.HTMLAttributes<HTMLHeadingElement>) {
+export function RowTitle(props: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
       {...props}
@@ -175,7 +175,7 @@ function RowTitle(props: React.HTMLAttributes<HTMLHeadingElement>) {
   );
 }
 
-function RowContent(props: React.HTMLAttributes<HTMLDivElement>) {
+export function RowContent(props: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       {...props}
