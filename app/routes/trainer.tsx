@@ -5,7 +5,7 @@ import { TRAINER_ID } from "~/components/party-sidebar";
 import { graphqlClient } from "~/lib/graphql-client";
 import { CircleMinus, Pencil, PencilOff, Save } from "lucide-react";
 import { useDeleteFromParty } from "~/graphql/mutations/delete-pokemon-from-party";
-import PokemonImage from "~/components/pokemon-image";
+import PokemonCard from "~/components/pokemon-card";
 import type { Route } from "./+types/trainer";
 import type {
   GetTrainerProfileQueryVariables,
@@ -21,6 +21,16 @@ const GET_TRAINER_PROFILE = gql(`
         id
         name
         image
+        nat_dex_num
+        dominant_color {
+          light
+          original
+          dark
+        }
+        types {
+          id
+          name
+        }
       }
     }
   }    
@@ -125,7 +135,7 @@ export default function TrainerPage() {
                   type="text"
                   defaultValue={trainer.name ?? ""}
                   onChange={(e) => setUpdatedName(e.target.value)}
-                  className="border border-2 rounded-md ml-3 p-2 font-normal"
+                  className="border-2 rounded-md ml-3 p-2 font-normal"
                 />
               </label>
             ) : (
@@ -149,15 +159,10 @@ export default function TrainerPage() {
 
           <h2 className="text-2xl font-semibold">Party</h2>
           {Array.isArray(trainer?.party) && trainer?.party.length ? (
-            <ul className="w-[800px] grid grid-cols-3 gap-4 mx-auto">
+            <ul className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
               {trainer.party.map((pokemon, index) => {
-                // image id needs to be 3 digits, so we need to pad with 0s
-                const imageId = pokemon?.id.toString().padStart(3, "0");
                 return (
-                  <li
-                    key={index}
-                    className="relative flex flex-col items-center space-y-2 py-4 px-3"
-                  >
+                  <li key={`${pokemon?.id}-${index}`} className="relative">
                     {isEditPartyMode ? (
                       <button
                         onClick={() => {
@@ -169,18 +174,17 @@ export default function TrainerPage() {
                             });
                           }
                         }}
-                        className="absolute top-[15px] left-[12px] w-[30px] h-[30px] rounded-full hover:scale-110 hover:shadow-md transform transition-transform duration-200"
+                        className="absolute top-[6px] left-[6px] w-[30px] h-[30px] rounded-full hover:scale-110 hover:shadow-md transform transition-transform duration-200 z-20"
                       >
                         <CircleMinus className="w-full h-full text-gray-500 fill-white" />
                       </button>
                     ) : null}
 
-                    <div className="h-[125px] w-[125px]">
-                      <PokemonImage pokemon={pokemon} />
-                    </div>
-                    <div className="capitalize font-semibold text-lg">
-                      {pokemon?.name}
-                    </div>
+                    <PokemonCard
+                      pokemon={pokemon as any}
+                      trainerParty={trainer.party}
+                      shouldShowPartyIndicatorButton={false}
+                    />
                   </li>
                 );
               })}

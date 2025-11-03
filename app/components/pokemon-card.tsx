@@ -18,10 +18,12 @@ export default function PokemonCard({
   pokemon,
   trainerParty,
   className,
+  shouldShowPartyIndicatorButton = true,
 }: {
   pokemon: PokemonCardPokemon;
   trainerParty: PartyPokemon[];
   className?: string;
+  shouldShowPartyIndicatorButton?: boolean;
 }) {
   if (!pokemon) return null;
 
@@ -64,7 +66,7 @@ export default function PokemonCard({
           right: "6px",
         }}
       >
-        {partyCountArr.length
+        {shouldShowPartyIndicatorButton && partyCountArr.length
           ? partyCountArr.map((partyMon, i) => (
               <InPartyIndicatorButton
                 key={`party-${partyMon?.id}-${i}`}
