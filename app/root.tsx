@@ -50,7 +50,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const location = useLocation();
-  const showSidebar = location.pathname === "/pokemon";
+  const showSidebar = location.pathname === "/pokemon" || location.pathname === "/";
 
   return (
     <QueryProvider>

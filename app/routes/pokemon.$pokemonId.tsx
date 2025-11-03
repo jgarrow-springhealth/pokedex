@@ -122,7 +122,7 @@ export default function PokemonDetailsRoute() {
       <div className="w-full h-full px-8">
         <div className="absolute z-10 top-[32px] left-[32px]">
           <Link
-            to="/pokemon"
+            to="/"
             className="block w-[50px] h-[50px] hover:scale-110 transform transition-transform duration-200 hover:cursor-pointer"
           >
             <CircleArrowLeft className="w-full h-full text-gray-500 fill-white" />

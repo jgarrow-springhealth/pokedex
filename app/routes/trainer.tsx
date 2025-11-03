@@ -1,9 +1,10 @@
 import { gql } from "~/__generated__/gql";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router";
 import { TRAINER_ID } from "~/components/party-sidebar";
 import { graphqlClient } from "~/lib/graphql-client";
-import { CircleMinus, Pencil, PencilOff, Save } from "lucide-react";
+import { CircleMinus, Pencil, PencilOff, Save, ArrowLeft } from "lucide-react";
 import { useDeleteFromParty } from "~/graphql/mutations/delete-pokemon-from-party";
 import PokemonCard from "~/components/pokemon-card";
 import type { Route } from "./+types/trainer";
@@ -102,6 +103,15 @@ export default function TrainerPage() {
 
     return (
       <div className="my-8 mx-auto w-full max-w-[1000px] space-y-12">
+        <div className="flex items-center gap-4">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors duration-200"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="font-medium">Back to Pokédex</span>
+          </Link>
+        </div>
         <h1 className="text-3xl font-semibold">Trainer</h1>
         <section className="relative flex items-center rounded-lg space-y-3 space-x-6 py-4 px-3">
           <button
