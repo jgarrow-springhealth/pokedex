@@ -1,4 +1,10 @@
-# Welcome to React Router!
+# Pokédex 
+
+This is a React Router client app intended to be used to demo different ways to use GraphQL using react-query and graphql-request.
+
+To run this app, you'll also need to run the accompanying [GraphQL server](https://github.com/jgarrow-springhealth/pokedex-server/tree/main/server). It's a copy of an old GraphQL API that was originally built ~5 years ago. Don't look too closely at that one if you're trying to learn patterns and best practices. It was one of the very first GraphQL things I ever did, so it has a lot of room for improvement!
+
+## Welcome to React Router!
 
 A modern, production-ready template for building full-stack React applications using React Router.
 
