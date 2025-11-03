@@ -13,6 +13,8 @@ interface PaginationProps {
   onNextPage: () => void;
   /** Unique ID suffix for form inputs (e.g., 'top' or 'bottom') */
   idSuffix: string;
+  /** Whether to show page number buttons (default: true) */
+  showPageNumbers?: boolean;
 }
 
 function getPageNumbers(currentPage: number, totalPages: number) {
@@ -72,6 +74,7 @@ export const Pagination = memo(function Pagination({
   onPreviousPage,
   onNextPage,
   idSuffix,
+  showPageNumbers = true,
 }: PaginationProps) {
   const pageNumbers = useMemo(
     () => getPageNumbers(currentPage, totalPages),
@@ -110,7 +113,7 @@ export const Pagination = memo(function Pagination({
         </div>
       </div>
       <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2">
-        {pageNumbers.map((pageNum, index) => {
+        {showPageNumbers && pageNumbers.map((pageNum, index) => {
           return (
             <PageNumberButton
               key={`${pageNum}-${index}`}

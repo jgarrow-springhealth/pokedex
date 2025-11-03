@@ -103,24 +103,14 @@ export default function Pokemon() {
     totalPages,
   } = usePokemonList(isSearching, searchVariables, page, pageSize);
 
-  // Early returns for loading and error states
-  if (error) {
-    return <ErrorDisplay error={error as Error} />;
-  }
-
-  if (isLoading || isPartyLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (!pokemonList) {
-    return <div>No data</div>;
-  }
-
   return (
     <PokemonListContent
       trainerParty={filteredParty}
       pokemonList={pokemonList}
       totalPages={totalPages}
+      isLoading={isLoading}
+      isPartyLoading={isPartyLoading}
+      error={error}
     />
   );
 }
@@ -129,10 +119,16 @@ function PokemonListContent({
   trainerParty,
   pokemonList,
   totalPages,
+  isLoading,
+  isPartyLoading,
+  error,
 }: {
   trainerParty: PartyPokemon[];
-  pokemonList: any[];
+  pokemonList: any[] | undefined;
   totalPages: number;
+  isLoading: boolean;
+  isPartyLoading: boolean;
+  error: Error | null;
 }) {
   const {
     page,
@@ -175,11 +171,11 @@ function PokemonListContent({
           onSearchSubmit={handleSearchSubmit}
           onClearSearch={handleClearSearch}
           searchQuery={searchQuery}
-          resultsCount={pokemonList.length}
+          resultsCount={pokemonList?.length ?? 0}
         />
 
         <div className="flex flex-col">
-          {!isSearching && pokemonList.length > 0 && (
+          {!isSearching && (
             <Pagination
               currentPage={page}
               pageSize={pageSize}
@@ -189,10 +185,21 @@ function PokemonListContent({
               onPreviousPage={goToPreviousPage}
               onNextPage={goToNextPage}
               idSuffix="top"
+              showPageNumbers={!!pokemonList && pokemonList.length > 0}
             />
           )}
 
-          {pokemonList.length === 0 && searchQuery ? (
+          {error ? (
+            <ErrorDisplay error={error as Error} />
+          ) : isLoading || isPartyLoading ? (
+            <div className="text-center py-12">
+              <p className="text-xl text-gray-600">Loading...</p>
+            </div>
+          ) : !pokemonList ? (
+            <div className="text-center py-12">
+              <p className="text-xl text-gray-600">No data</p>
+            </div>
+          ) : pokemonList.length === 0 && searchQuery ? (
             <NoResultsDisplay
               searchQuery={searchQuery}
               onClearSearch={handleClearSearch}
@@ -204,7 +211,7 @@ function PokemonListContent({
             />
           )}
 
-          {!isSearching && pokemonList.length > 0 && (
+          {!isSearching && (
             <Pagination
               currentPage={page}
               pageSize={pageSize}
@@ -214,6 +221,7 @@ function PokemonListContent({
               onPreviousPage={goToPreviousPage}
               onNextPage={goToNextPage}
               idSuffix="bottom"
+              showPageNumbers={!!pokemonList && pokemonList.length > 0}
             />
           )}
         </div>
