@@ -12,7 +12,9 @@ import PartySidebar from "./components/party-sidebar";
 
 import type { Route } from "./+types/root";
 
-import "@fontsource/ubuntu";
+import "@fontsource/ubuntu/400.css"; // Regular
+import "@fontsource/ubuntu/500.css"; // Medium
+import "@fontsource/ubuntu/700.css"; // Bold
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [

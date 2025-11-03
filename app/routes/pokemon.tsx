@@ -75,6 +75,29 @@ const PokemonList = memo(function PokemonList({
   );
 });
 
+const PokemonListSkeleton = memo(function PokemonListSkeleton({
+  count,
+}: {
+  count: number;
+}) {
+  return (
+    <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+      {Array.from({ length: count }).map((_, index) => (
+        <li key={`skeleton-${index}`}>
+          <div className="relative rounded-xl p-4 shadow-lg h-full flex flex-col items-center overflow-hidden bg-gradient-to-br from-gray-200 to-gray-300 animate-pulse">
+            <div className="flex items-center justify-center h-32 w-32 bg-gray-300/50 rounded-full" />
+            <div className="h-6 w-24 bg-gray-300/50 rounded mt-2" />
+            <div className="flex gap-2 mt-2">
+              <div className="w-8 h-8 bg-gray-300/50 rounded-full" />
+              <div className="w-8 h-8 bg-gray-300/50 rounded-full" />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+});
+
 export default function Pokemon() {
   const { page, pageSize, searchQuery } = usePokemonListParams();
   const isSearching = !!searchQuery;
@@ -192,9 +215,7 @@ function PokemonListContent({
           {error ? (
             <ErrorDisplay error={error as Error} />
           ) : isLoading || isPartyLoading ? (
-            <div className="text-center py-12">
-              <p className="text-xl text-gray-600">Loading...</p>
-            </div>
+            <PokemonListSkeleton count={pageSize} />
           ) : !pokemonList ? (
             <div className="text-center py-12">
               <p className="text-xl text-gray-600">No data</p>

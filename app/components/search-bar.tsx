@@ -36,7 +36,7 @@ export const SearchBar = memo(function SearchBar({
               type="button"
               onClick={onClearSearch}
               // className="absolute right-16 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
-              className="absolute right-16 top-1/2 -translate-y-1/2"
+              className="absolute right-24 top-1/2 -translate-y-1/2"
               variant="ghost"
               aria-label="Clear search"
             >
@@ -55,11 +55,10 @@ export const SearchBar = memo(function SearchBar({
       </form>
       {searchQuery && (
         <div className="mt-3 text-center text-sm text-gray-600">
-          Showing results for:{" "}
-          <span className="font-semibold">{searchQuery}</span>
-          {resultsCount === 0 && (
-            <span className="ml-2 text-red-600">(No matches found)</span>
-          )}
+          <div className="mb-8">
+            Showing results for:{" "}
+            <span className="font-bold">{searchQuery}</span>
+          </div>
         </div>
       )}
     </div>

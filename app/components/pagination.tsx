@@ -113,16 +113,24 @@ export const Pagination = memo(function Pagination({
         </div>
       </div>
       <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2">
-        {showPageNumbers && pageNumbers.map((pageNum, index) => {
-          return (
-            <PageNumberButton
-              key={`${pageNum}-${index}`}
-              pageNum={pageNum}
-              onClick={onPageChange}
-              currentPage={currentPage}
-            />
-          );
-        })}
+        {showPageNumbers ? (
+          pageNumbers.map((pageNum, index) => {
+            return (
+              <PageNumberButton
+                key={`${pageNum}-${index}`}
+                pageNum={pageNum}
+                onClick={onPageChange}
+                currentPage={currentPage}
+              />
+            );
+          })
+        ) : (
+          <>
+            <div className="min-w-[40px] h-10 bg-gray-200 rounded-md animate-pulse" />
+            <div className="min-w-[40px] h-10 bg-gray-200 rounded-md animate-pulse" />
+            <div className="min-w-[40px] h-10 bg-gray-200 rounded-md animate-pulse" />
+          </>
+        )}
         <PageJumpInput
           idSuffix={idSuffix}
           totalPages={totalPages}
