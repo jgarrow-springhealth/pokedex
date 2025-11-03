@@ -56,7 +56,7 @@ export default function PokemonTypeEffectiveness(props: {
   );
 
   return (
-    <section>
+    <section className="mt-8">
       <h2 className="text-xl font-bold mb-4">Type Effectiveness</h2>
       <p className="mb-4">
         Effectiveness of each type on{" "}

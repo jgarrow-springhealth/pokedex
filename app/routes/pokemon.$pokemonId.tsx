@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
+import { useState } from "react";
 import { graphqlClient } from "~/lib/graphql-client";
 import { gql } from "~/__generated__/gql";
 import PokemonBanner from "~/components/pokemon-banner";
@@ -16,11 +17,15 @@ import { CircleArrowLeft } from "lucide-react";
 import { capitalizeFirstLetter } from "~/lib/string-parsing";
 
 const getSinglePokemonDocument = gql(`
-  query GetSinglePokemon($id: Int!) {
+  query GetSinglePokemon($id: Int!, $game: String!) {
     pokemon(id: $id) {
       id
       name
       image
+      games {
+        id
+        name
+      }
       ...PokemonBanner
       ...PokemonOverviewDetails
       ...PokemonOverviewStats
@@ -58,8 +63,11 @@ export function meta({ params }: Route.MetaArgs) {
 
 export default function PokemonDetailsRoute() {
   const { pokemonId } = useParams();
+  const [selectedGame, setSelectedGame] = useState<string>("red");
+  
   const { data, isLoading, error } = useGetSinglePokemon({
     id: Number(pokemonId),
+    game: selectedGame,
   });
   const { data: trainerData } = useGetParty({ id: TRAINER_ID });
   const { mutate: addToParty } = useAddPokemonToParty(
@@ -145,7 +153,12 @@ export default function PokemonDetailsRoute() {
           </div>
 
           <div className="flex place-items-center w-1/2 h-[calc(100dvh-96px-32px)] mt-24">
-            <PokemonDetails pokemon={pokemon} />
+            <PokemonDetails 
+              pokemon={pokemon}
+              games={pokemon.games}
+              selectedGame={selectedGame}
+              onGameChange={setSelectedGame}
+            />
           </div>
         </div>
       </div>

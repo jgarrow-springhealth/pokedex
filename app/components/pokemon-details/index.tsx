@@ -8,7 +8,22 @@ import PokemonTypeEffectiveness from "./type-effectiveness";
 import PokemonEvolution from "./evolution";
 import PokemonMoves from "./moves";
 
-export default function PokemonDetails({ pokemon }) {
+type Game = {
+  id: number;
+  name?: string | null;
+};
+
+export default function PokemonDetails({ 
+  pokemon, 
+  games,
+  selectedGame,
+  onGameChange,
+}: {
+  pokemon: any;
+  games: Game[];
+  selectedGame: string;
+  onGameChange: (game: string) => void;
+}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
 
@@ -49,7 +64,7 @@ export default function PokemonDetails({ pokemon }) {
         <TabsContent value="abilities" className="space-y-4">
           {pokemon.abilities && pokemon.abilities.length > 0 ? (
             <div className="grid gap-4">
-              {pokemon.abilities.map((ability) => (
+              {pokemon.abilities.map((ability: any) => (
                 <div
                   key={ability?.id}
                   className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
@@ -84,14 +99,19 @@ export default function PokemonDetails({ pokemon }) {
 
         {/* Moves Tab */}
         <TabsContent value="moves" className="space-y-4">
-          <PokemonMoves pokemon={pokemon} />
+          <PokemonMoves 
+            pokemon={pokemon}
+            games={games}
+            selectedGame={selectedGame}
+            onGameChange={onGameChange}
+          />
         </TabsContent>
 
         {/* Pokédex Tab */}
         <TabsContent value="pokedex" className="space-y-4">
           {pokemon.pokedex_entries && pokemon.pokedex_entries.length > 0 ? (
             <div className="space-y-4">
-              {pokemon.pokedex_entries.map((entry, index) => (
+              {pokemon.pokedex_entries.map((entry: any, index: number) => (
                 <div
                   key={index}
                   className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"

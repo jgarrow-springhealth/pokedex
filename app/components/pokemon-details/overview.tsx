@@ -1,4 +1,5 @@
 import { Venus, Mars } from "lucide-react";
+import { useState } from "react";
 import { getFragmentData, gql, type FragmentType } from "~/__generated__/gql";
 import {
   capitalizeWords,
@@ -25,6 +26,13 @@ export const PokemonOverviewDetailsFragment = gql(`
     growth_rate
     base_experience
     base_happiness
+    pokedex_entries {
+      description
+      game {
+        id
+        name
+      }
+    }
   }
 `);
 
@@ -38,11 +46,54 @@ export default function PokemonOverviewDetails(props: {
 
   if (!pokemon) return null;
 
+  const [selectedGameId, setSelectedGameId] = useState<number>(
+    pokemon.pokedex_entries[0]?.game.id ?? 0
+  );
+
   const genderRate = getGenderRate(pokemon.gender_rate);
+
+  const selectedEntry = pokemon.pokedex_entries.find(
+    (entry) => entry.game.id === selectedGameId
+  );
 
   return (
     <>
       <section>
+        <h2 className="text-xl font-bold mb-4">Pokédex Entry</h2>
+        {pokemon.pokedex_entries.length > 0 && (
+          <div className="mb-6">
+            <div className="flex items-center gap-4 mb-3">
+              <label
+                htmlFor="game-selector"
+                className="text-sm font-medium text-gray-600"
+              >
+                Game Version:
+              </label>
+              <select
+                id="game-selector"
+                value={selectedGameId}
+                onChange={(e) => setSelectedGameId(Number(e.target.value))}
+                className="px-3 py-2 border border-gray-300 rounded-md text-sm bg-white hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                {pokemon.pokedex_entries.map((entry) => (
+                  <option key={entry.game.id} value={entry.game.id}>
+                    {capitalizeWords(
+                      replaceHyphensWithSpaces(entry.game.name ?? "")
+                    )}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {selectedEntry && (
+              <p className="text-md text-center leading-relaxed">
+                {selectedEntry.description}
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-8">
         <h2 className="text-xl font-bold mb-4">Pokémon Data</h2>
         <div className="grid gap-4">
           <Row>

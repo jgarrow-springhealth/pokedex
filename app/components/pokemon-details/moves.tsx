@@ -11,7 +11,7 @@ import attackStatus from "~/assets/attack-status.svg";
 
 export const PokemonMovesFragment = gql(`
   fragment PokemonMoves on Pokemon {
-    moves(game: "red") {
+    moves(game: $game) {
       id
       name
       accuracy
@@ -42,8 +42,16 @@ export const PokemonMovesFragment = gql(`
 type SortColumn = "name" | "learn" | "category" | "type" | "power" | "accuracy";
 type SortDirection = "asc" | "desc" | null;
 
+type Game = {
+  id: number;
+  name?: string | null;
+};
+
 export default function PokemonMoves(props: {
   pokemon: FragmentType<typeof PokemonMovesFragment>;
+  games: Game[];
+  selectedGame: string;
+  onGameChange: (game: string) => void;
 }) {
   const pokemon = getFragmentData(PokemonMovesFragment, props.pokemon);
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
@@ -189,6 +197,27 @@ export default function PokemonMoves(props: {
   return (
     <section>
       <h2 className="text-xl font-bold mb-4">Moves</h2>
+      
+      {props.games.length > 0 && (
+        <div className="mb-4 flex items-center gap-4">
+          <label htmlFor="game-selector" className="text-sm font-medium text-gray-600">
+            Game Version:
+          </label>
+          <select
+            id="game-selector"
+            value={props.selectedGame}
+            onChange={(e) => props.onGameChange(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-md text-sm bg-white hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            {props.games.map((game) => (
+              <option key={game.id} value={game.name ?? ""}>
+                {capitalizeWords(replaceHyphensWithSpaces(game.name ?? ""))}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
