@@ -3,6 +3,8 @@ import { gql } from "~/__generated__/gql";
 import { getFragmentData } from "~/__generated__/gql/fragment-masking";
 import { usePokemonImage } from "~/hooks/use-pokemon-image";
 import type { FragmentType } from "~/__generated__/gql/fragment-masking";
+import { Link } from "react-router";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const PokemonBannerFragment = gql(`
   fragment PokemonBanner on Pokemon {
@@ -17,11 +19,31 @@ export const PokemonBannerFragment = gql(`
   }
 `);
 
+type NavPokemon =
+  | {
+      id: number;
+      name?: string | null | undefined;
+      image?: string | null | undefined;
+      nat_dex_num?: number | null | undefined;
+    }
+  | null
+  | undefined;
+
 export default function PokemonBanner(props: {
   pokemon: FragmentType<typeof PokemonBannerFragment> | undefined | null;
+  prevPokemon?: NavPokemon;
+  nextPokemon?: NavPokemon;
 }) {
   const pokemon = getFragmentData(PokemonBannerFragment, props.pokemon);
   const pokemonImage = usePokemonImage(pokemon?.image, pokemon?.id);
+  const prevPokemonImage = usePokemonImage(
+    props.prevPokemon?.image,
+    props.prevPokemon?.id
+  );
+  const nextPokemonImage = usePokemonImage(
+    props.nextPokemon?.image,
+    props.nextPokemon?.id
+  );
 
   if (!pokemon) return null;
 
@@ -48,7 +70,7 @@ export default function PokemonBanner(props: {
             src={pokemonImage.src}
             onError={pokemonImage.onError}
             alt={pokemon.name ?? ""}
-            className="w-full h-auto bg-no-repeat bg-center bg-contain bg-[length:90%] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.5)]"
+            className="w-full h-auto bg-no-repeat bg-center bg-size-[90%] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.5)]"
           />
         </div>
 
@@ -73,6 +95,64 @@ export default function PokemonBanner(props: {
                 </li>
               ))}
             </ul>
+          ) : null}
+        </div>
+        {/* Navigation Links */}
+        <div className="relative flex items-center justify-between w-full mt-6">
+          {props.prevPokemon ? (
+            <Link
+              to={`/pokemon/${props.prevPokemon.id}`}
+              className="flex items-center gap-2 hover:scale-105 transition-transform duration-200"
+            >
+              <ChevronLeft className="w-6 h-6 text-contrast/60" />
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-[60px] h-[60px]">
+                  <img
+                    src={prevPokemonImage.src}
+                    onError={prevPokemonImage.onError}
+                    alt={props.prevPokemon.name ?? ""}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="text-center">
+                  <div className="text-xs text-contrast/60">
+                    #
+                    {props.prevPokemon.nat_dex_num?.toString().padStart(3, "0")}
+                  </div>
+                  <div className="capitalize text-sm font-medium text-contrast/80">
+                    {props.prevPokemon.name}
+                  </div>
+                </div>
+              </div>
+            </Link>
+          ) : null}
+
+          {props.nextPokemon ? (
+            <Link
+              to={`/pokemon/${props.nextPokemon.id}`}
+              className="flex items-center gap-2 hover:scale-105 transition-transform duration-200"
+            >
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-[60px] h-[60px]">
+                  <img
+                    src={nextPokemonImage.src}
+                    onError={nextPokemonImage.onError}
+                    alt={props.nextPokemon.name ?? ""}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="text-center">
+                  <div className="text-xs text-contrast/60">
+                    #
+                    {props.nextPokemon.nat_dex_num?.toString().padStart(3, "0")}
+                  </div>
+                  <div className="capitalize text-sm font-medium text-contrast/80">
+                    {props.nextPokemon.name}
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="w-6 h-6 text-contrast/60" />
+            </Link>
           ) : null}
         </div>
       </div>

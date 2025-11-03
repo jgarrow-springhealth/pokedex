@@ -17,7 +17,7 @@ import { CircleArrowLeft } from "lucide-react";
 import { capitalizeFirstLetter } from "~/lib/string-parsing";
 
 const getSinglePokemonDocument = gql(`
-  query GetSinglePokemon($id: Int!, $game: String!) {
+  query GetSinglePokemon($id: Int!, $game: String!, $prevId: Int!, $nextId: Int!) {
     pokemon(id: $id) {
       id
       name
@@ -37,6 +37,18 @@ const getSinglePokemonDocument = gql(`
         dark
         original
       }
+    }
+    prevPokemon: pokemon(id: $prevId) {
+      id
+      name
+      image
+      nat_dex_num
+    }
+    nextPokemon: pokemon(id: $nextId) {
+      id
+      name
+      image
+      nat_dex_num
     }
   }
 `);
@@ -64,10 +76,13 @@ export function meta({ params }: Route.MetaArgs) {
 export default function PokemonDetailsRoute() {
   const { pokemonId } = useParams();
   const [selectedGame, setSelectedGame] = useState<string>("red");
+  const currentId = Number(pokemonId);
   
   const { data, isLoading, error } = useGetSinglePokemon({
-    id: Number(pokemonId),
+    id: currentId,
     game: selectedGame,
+    prevId: currentId - 1,
+    nextId: currentId + 1,
   });
   const { data: trainerData } = useGetParty({ id: TRAINER_ID });
   const { mutate: addToParty } = useAddPokemonToParty(
@@ -99,7 +114,7 @@ export default function PokemonDetailsRoute() {
 
   return (
     <div
-      className="mx-auto relative w-full h-[100dvh] overflow-hidden"
+      className="mx-auto relative w-full h-dvh overflow-hidden"
       style={{
         background: `linear-gradient(45deg, ${gradient1}, ${gradient2}, ${gradient3})`,
       }}
@@ -149,7 +164,11 @@ export default function PokemonDetailsRoute() {
 
         <div className="flex justify-between align-center gap-8">
           <div className="flex justify-center w-1/2">
-            <PokemonBanner pokemon={pokemon} />
+            <PokemonBanner 
+              pokemon={pokemon}
+              prevPokemon={data.prevPokemon}
+              nextPokemon={data.nextPokemon}
+            />
           </div>
 
           <div className="flex place-items-center w-1/2 h-[calc(100dvh-96px-32px)] mt-24">
