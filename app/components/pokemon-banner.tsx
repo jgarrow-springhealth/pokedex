@@ -98,7 +98,12 @@ export default function PokemonBanner(props: {
           ) : null}
         </div>
         {/* Navigation Links */}
-        <div className="relative flex items-center justify-between w-full mt-6">
+        <div
+          className="relative flex items-center w-full mt-6"
+          style={{
+            justifyContent: props.prevPokemon ? "space-between" : "flex-end",
+          }}
+        >
           {props.prevPokemon ? (
             <Link
               to={`/pokemon/${props.prevPokemon.id}`}
