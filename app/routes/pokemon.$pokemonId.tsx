@@ -25,6 +25,8 @@ const getSinglePokemonDocument = gql(`
       ...PokemonOverviewDetails
       ...PokemonOverviewStats
       ...PokemonTypeEffectiveness
+      ...PokemonEvolution
+      ...PokemonMoves
       dominant_color {
         light
         dark

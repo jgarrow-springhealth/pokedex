@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 /**
  * Custom hook to handle Pokemon image loading with fallback support
@@ -17,6 +17,11 @@ export function usePokemonImage(imageUrl: string | null | undefined, pokemonId: 
   const [imgSrc, setImgSrc] = useState<string>(
     imageUrl ?? fallbackImageUrl
   );
+
+  // Update image source when imageUrl or pokemonId changes
+  useEffect(() => {
+    setImgSrc(imageUrl ?? fallbackImageUrl);
+  }, [imageUrl, fallbackImageUrl]);
 
   const handleImageError = () => {
     // Only switch to fallback if we're not already using it

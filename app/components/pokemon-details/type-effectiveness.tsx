@@ -49,14 +49,9 @@ export default function PokemonTypeEffectiveness(props: {
     { label: "4x", types: typeEffects.four, bgColor: "bg-[#73D216]" },
   ];
 
-  // Filter out columns with no types
-  const nonEmptyColumns = effectivenessColumns.filter(
-    (col) => col.types.length > 0
-  );
-
   // Find the maximum number of types in any column to determine grid rows
   const maxTypes = Math.max(
-    ...nonEmptyColumns.map((col) => col.types.length),
+    ...effectivenessColumns.map((col) => col.types.length),
     0
   );
 
@@ -68,46 +63,44 @@ export default function PokemonTypeEffectiveness(props: {
         {capitalizeFirstLetter(pokemon.name ?? "")}
       </p>
 
-      {nonEmptyColumns.length > 0 && (
-        <div className="w-full">
-          {/* Header row with labels */}
-          <div className="grid grid-cols-5 gap-4 pb-4">
-            {nonEmptyColumns.map((col) => (
-              <div key={col.label} className="flex items-center justify-center">
-                <div
-                  className={cn(
-                    "w-[60px] h-8 px-2 py-1 text-white flex items-center justify-center rounded-[6px] text-sm font-medium",
-                    col.bgColor
-                  )}
-                >
-                  {col.label}
-                </div>
+      <div className="w-full">
+        {/* Header row with labels */}
+        <div className="grid grid-cols-5 gap-4 pb-4">
+          {effectivenessColumns.map((col) => (
+            <div key={col.label} className="flex items-center justify-center">
+              <div
+                className={cn(
+                  "w-[60px] h-8 px-2 py-1 text-white flex items-center justify-center rounded-[6px] text-sm font-medium",
+                  col.bgColor
+                )}
+              >
+                {col.label}
               </div>
-            ))}
-          </div>
-
-          {/* Type icons rows */}
-          {Array.from({ length: maxTypes }).map((_, rowIndex) => (
-            <div
-              key={rowIndex}
-              className="grid grid-cols-5 gap-4 border-b border-gray-200 py-2 items-center"
-            >
-              {nonEmptyColumns.map((col) => (
-                <div
-                  key={`${col.label}-${rowIndex}`}
-                  className="flex items-center justify-center"
-                >
-                  {col.types[rowIndex] ? (
-                    <TypeIcon type={col.types[rowIndex]} />
-                  ) : (
-                    <div className="w-[40px] h-[40px]" />
-                  )}
-                </div>
-              ))}
             </div>
           ))}
         </div>
-      )}
+
+        {/* Type icons rows */}
+        {maxTypes > 0 && Array.from({ length: maxTypes }).map((_, rowIndex) => (
+          <div
+            key={rowIndex}
+            className="grid grid-cols-5 gap-4 border-b border-gray-200 py-2 items-center"
+          >
+            {effectivenessColumns.map((col) => (
+              <div
+                key={`${col.label}-${rowIndex}`}
+                className="flex items-center justify-center"
+              >
+                {col.types[rowIndex] ? (
+                  <TypeIcon type={col.types[rowIndex]} />
+                ) : (
+                  <div className="w-[40px] h-[40px]" />
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

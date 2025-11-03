@@ -5,6 +5,8 @@ import PokemonOverviewDetails from "./overview";
 import PokemonStats from "./stats";
 import { useSearchParams } from "react-router";
 import PokemonTypeEffectiveness from "./type-effectiveness";
+import PokemonEvolution from "./evolution";
+import PokemonMoves from "./moves";
 
 export default function PokemonDetails({ pokemon }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -20,7 +22,11 @@ export default function PokemonDetails({ pokemon }) {
 
   return (
     <div className="relative overflow-y-scroll w-full h-full max-h-full mx-auto bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-2xl p-6">
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+      <Tabs
+        value={activeTab}
+        onValueChange={handleTabChange}
+        className="w-full"
+      >
         <TabsList className="sticky top-0 w-full grid grid-cols-4 mb-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="stats">Stats</TabsTrigger>
@@ -73,94 +79,12 @@ export default function PokemonDetails({ pokemon }) {
 
         {/* Evolution Tab */}
         <TabsContent value="evolution" className="space-y-6">
-          {/* Evolves From */}
-          {pokemon.evolves_from && (
-            <div>
-              <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-                Evolves From
-              </h3>
-              <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                <p className="text-lg capitalize font-medium text-gray-900 dark:text-gray-100">
-                  {pokemon.evolves_from.name}
-                </p>
-              </div>
-            </div>
-          )}
+          <PokemonEvolution pokemon={pokemon} />
+        </TabsContent>
 
-          {/* Evolution Criteria */}
-          {pokemon.evolution_criteria &&
-            pokemon.evolution_criteria.length > 0 && (
-              <div>
-                <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-                  Evolution Requirements
-                </h3>
-                <div className="space-y-2">
-                  {pokemon.evolution_trigger && (
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        Trigger:{" "}
-                        <span className="capitalize">
-                          {pokemon.evolution_trigger}
-                        </span>
-                      </span>
-                    </div>
-                  )}
-                  {pokemon.evolution_criteria.map((criteria, index) => (
-                    <div
-                      key={index}
-                      className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
-                    >
-                      <EvolutionCriteriaDisplay criteria={criteria} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-          {/* Evolves To */}
-          {pokemon.evolves_to && pokemon.evolves_to.length > 0 && (
-            <div>
-              <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-                Evolves To
-              </h3>
-              <div className="grid gap-3">
-                {pokemon.evolves_to.map((evolution) => (
-                  <div
-                    key={evolution?.id}
-                    className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
-                  >
-                    <p className="text-lg capitalize font-medium text-gray-900 dark:text-gray-100">
-                      {evolution?.name}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Evolution Chain Start */}
-          {pokemon.evolution_chain_start &&
-            pokemon.evolution_chain_start.id !== pokemon.id && (
-              <div>
-                <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-                  Evolution Chain Start
-                </h3>
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                  <p className="text-lg capitalize font-medium text-gray-900 dark:text-gray-100">
-                    {pokemon.evolution_chain_start.name}
-                  </p>
-                </div>
-              </div>
-            )}
-
-          {!pokemon.evolves_from &&
-            (!pokemon.evolves_to || pokemon.evolves_to.length === 0) &&
-            (!pokemon.evolution_criteria ||
-              pokemon.evolution_criteria.length === 0) && (
-              <p className="text-gray-600 dark:text-gray-400">
-                This Pokémon does not evolve
-              </p>
-            )}
+        {/* Moves Tab */}
+        <TabsContent value="moves" className="space-y-4">
+          <PokemonMoves pokemon={pokemon} />
         </TabsContent>
 
         {/* Pokédex Tab */}
