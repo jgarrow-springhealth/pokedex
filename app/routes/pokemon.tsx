@@ -1,5 +1,6 @@
 import type { Route } from "./+types/pokemon";
-import { useState, useMemo, memo, useCallback } from "react";
+import { useState, useMemo, memo, useCallback, useEffect } from "react";
+import { useLocation } from "react-router";
 import type { SearchPokemonListQueryVariables } from "~/__generated__/gql/graphql";
 import PokemonCard from "~/components/pokemon-card";
 import { TRAINER_ID, type PartyPokemon } from "~/components/party-sidebar";
@@ -68,7 +69,10 @@ const PokemonList = memo(function PokemonList({
     <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
       {pokemonList.map((pokemon) => (
         <li key={`${pokemon?.id}-${pokemon?.name}`}>
-          <PokemonCard pokemon={pokemon as any} trainerParty={filteredParty} />
+          <PokemonCard 
+            pokemon={pokemon as any} 
+            trainerParty={filteredParty}
+          />
         </li>
       ))}
     </ul>
@@ -153,6 +157,7 @@ function PokemonListContent({
   isPartyLoading: boolean;
   error: Error | null;
 }) {
+  const location = useLocation();
   const {
     page,
     pageSize,
@@ -166,6 +171,24 @@ function PokemonListContent({
   } = usePokemonListParams();
   const [searchInput, setSearchInput] = useState(searchQuery);
   const isSearching = !!searchQuery;
+
+  // Restore scroll position when returning from detail page
+  useEffect(() => {
+    // Check both location state and URL hash for scrollTo
+    const stateScrollToId = (location.state as any)?.scrollToId;
+    const hashScrollToId = location.hash ? location.hash.slice(1) : ''; // Remove the # prefix
+    const scrollToId = hashScrollToId || stateScrollToId;
+    
+    if (scrollToId && !isLoading) {
+      // Use setTimeout to ensure the DOM has rendered
+      setTimeout(() => {
+        const element = document.getElementById(scrollToId);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 100);
+    }
+  }, [location.state, location.hash, isLoading]);
 
   // Handlers
   const handleSearchSubmit = useCallback(

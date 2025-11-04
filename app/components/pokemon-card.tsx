@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import type { Pokemon } from "~/__generated__/gql/graphql";
 import { useAddPokemonToParty } from "~/graphql/mutations/add-pokemon-to-party";
 import cn from "~/utils/cn";
@@ -6,7 +6,7 @@ import { TRAINER_ID, type PartyPokemon } from "./party-sidebar";
 import AddToPartyButton from "./add-to-party-button";
 import InPartyIndicatorButton from "./party-indicator-button";
 import { usePokemonImage } from "~/hooks/use-pokemon-image";
-import { capitalizeFirstLetter } from "~/lib/string-parsing";
+import { capitalizeFirstLetter, formatPokemonName } from "~/lib/string-parsing";
 
 type PokemonCardPokemon = Pick<
   Pokemon,
@@ -27,11 +27,18 @@ export default function PokemonCard({
 }) {
   if (!pokemon) return null;
 
+  const location = useLocation();
   const { mutate: addToParty } = useAddPokemonToParty(
     TRAINER_ID,
     trainerParty.length
   );
   const pokemonImage = usePokemonImage(pokemon?.image, pokemon?.id);
+  const pokemonName = formatPokemonName(pokemon?.name ?? "");
+  
+  // Get current search params and pokemon name (as hash) to restore scroll position
+  const homeSearch = location.search;
+  const homeHash = `#${pokemonName}`;
+  const scrollToId = pokemonName;
 
   const gradient1 = pokemon?.dominant_color?.light ?? "white";
   const gradient2 = pokemon?.dominant_color?.original ?? "gray";
@@ -44,7 +51,7 @@ export default function PokemonCard({
   );
 
   return (
-    <div className="relative group">
+    <div className="relative group" id={scrollToId}>
       {trainerParty.length < 6 ? (
         <div className="absolute z-10 top-[6px] left-[6px] opacity-0 group-hover:opacity-100 transition-opacity">
           <AddToPartyButton
@@ -105,18 +112,22 @@ export default function PokemonCard({
           </div>
         ) : null}
 
-        <Link to={`/pokemon/${pokemon.id}`} className="cursor-pointer">
+        <Link 
+          to={`/pokemon/${pokemon.id}`} 
+          state={{ homeSearch, homeHash, scrollToId }}
+          className="cursor-pointer"
+        >
           <div className="flex items-center justify-center h-32 z-0">
             <img
               src={pokemonImage.src}
               onError={pokemonImage.onError}
-              alt={pokemon?.name ?? ""}
+              alt={pokemonName ?? ""}
               className="max-h-full bg-no-repeat bg-center bg-contain bg-[length:90%] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.5)]"
             />
           </div>
-          <h2 className="capitalize text-xl mt-2 text-contrast z-0">
-            {pokemon?.name}
-          </h2>
+            <h2 className="capitalize text-xl mt-2 text-contrast z-0">
+              {pokemonName}
+            </h2>
         </Link>
 
         {pokemon?.types ? (

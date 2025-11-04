@@ -3,8 +3,9 @@ import { gql } from "~/__generated__/gql";
 import { getFragmentData } from "~/__generated__/gql/fragment-masking";
 import { usePokemonImage } from "~/hooks/use-pokemon-image";
 import type { FragmentType } from "~/__generated__/gql/fragment-masking";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { formatPokemonName } from "~/lib/string-parsing";
 
 export const PokemonBannerFragment = gql(`
   fragment PokemonBanner on Pokemon {
@@ -34,6 +35,7 @@ export default function PokemonBanner(props: {
   prevPokemon?: NavPokemon;
   nextPokemon?: NavPokemon;
 }) {
+  const location = useLocation();
   const pokemon = getFragmentData(PokemonBannerFragment, props.pokemon);
   const pokemonImage = usePokemonImage(pokemon?.image, pokemon?.id);
   const prevPokemonImage = usePokemonImage(
@@ -46,6 +48,17 @@ export default function PokemonBanner(props: {
   );
 
   if (!pokemon) return null;
+
+  // Get saved search params and scroll position from location state (passed from previous page)
+  const homeSearch = (location.state as any)?.homeSearch || "";
+  const homeHash = (location.state as any)?.homeHash || "";
+  const scrollToId = (location.state as any)?.scrollToId || "";
+  
+  // Extract scroll ID from hash if available
+  const hashScrollToId = homeHash ? homeHash.slice(1) : ''; // Remove the # prefix
+  const effectiveScrollToId = scrollToId || hashScrollToId || "";
+  
+  const pokemonName = formatPokemonName(pokemon?.name ?? "");
 
   return (
     <div className="h-dvh w-full flex flex-col items-center justify-center">
@@ -69,14 +82,14 @@ export default function PokemonBanner(props: {
           <img
             src={pokemonImage.src}
             onError={pokemonImage.onError}
-            alt={pokemon.name ?? ""}
+            alt={pokemonName ?? ""}
             className="w-full h-auto bg-no-repeat bg-center bg-size-[90%] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.5)]"
           />
         </div>
 
         <div className="flex flex-col items-center z-10">
           <h1 className="capitalize text-[4rem] text-contrast">
-            {pokemon?.name}
+            {pokemonName}
           </h1>
           {pokemon?.types ? (
             <ul
@@ -107,6 +120,7 @@ export default function PokemonBanner(props: {
           {props.prevPokemon ? (
             <Link
               to={`/pokemon/${props.prevPokemon.id}`}
+              state={{ homeSearch, homeHash, scrollToId: effectiveScrollToId }}
               className="flex items-center gap-2 hover:scale-105 transition-transform duration-200"
             >
               <ChevronLeft className="w-6 h-6 text-contrast/60" />
@@ -115,7 +129,7 @@ export default function PokemonBanner(props: {
                   <img
                     src={prevPokemonImage.src}
                     onError={prevPokemonImage.onError}
-                    alt={props.prevPokemon.name ?? ""}
+                    alt={formatPokemonName(props.prevPokemon.name ?? "") ?? ""}
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -125,7 +139,7 @@ export default function PokemonBanner(props: {
                     {props.prevPokemon.nat_dex_num?.toString().padStart(3, "0")}
                   </div>
                   <div className="capitalize text-sm font-medium text-contrast/80">
-                    {props.prevPokemon.name}
+                    {formatPokemonName(props.prevPokemon.name ?? "")}
                   </div>
                 </div>
               </div>
@@ -135,6 +149,7 @@ export default function PokemonBanner(props: {
           {props.nextPokemon ? (
             <Link
               to={`/pokemon/${props.nextPokemon.id}`}
+              state={{ homeSearch, homeHash, scrollToId: effectiveScrollToId }}
               className="flex items-center gap-2 hover:scale-105 transition-transform duration-200"
             >
               <div className="flex flex-col items-center gap-1">
@@ -142,7 +157,7 @@ export default function PokemonBanner(props: {
                   <img
                     src={nextPokemonImage.src}
                     onError={nextPokemonImage.onError}
-                    alt={props.nextPokemon.name ?? ""}
+                    alt={formatPokemonName(props.nextPokemon.name ?? "") ?? ""}
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -152,7 +167,7 @@ export default function PokemonBanner(props: {
                     {props.nextPokemon.nat_dex_num?.toString().padStart(3, "0")}
                   </div>
                   <div className="capitalize text-sm font-medium text-contrast/80">
-                    {props.nextPokemon.name}
+                    {formatPokemonName(props.nextPokemon.name ?? "")}
                   </div>
                 </div>
               </div>

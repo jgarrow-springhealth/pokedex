@@ -22,15 +22,28 @@ export function usePokemonListParams() {
   const updateParams = useCallback(
     (updates: Partial<PokemonListParams>) => {
       setParams((prev) => {
-        const currentPage = Number(prev.get("page")) || 1;
-        const currentPageSize = Number(prev.get("pageSize")) || 20;
+        // Preserve all existing params, then apply updates
+        const newParams = new URLSearchParams(prev);
         
-        return {
-          page: String(updates.page ?? currentPage),
-          pageSize: String(updates.pageSize ?? currentPageSize),
-          ...(updates.searchQuery !== undefined && { search: updates.searchQuery }),
-        };
-      });
+        // Only update the params that are explicitly provided
+        if (updates.page !== undefined) {
+          newParams.set("page", String(updates.page));
+        }
+        
+        if (updates.pageSize !== undefined) {
+          newParams.set("pageSize", String(updates.pageSize));
+        }
+        
+        if (updates.searchQuery !== undefined) {
+          if (updates.searchQuery) {
+            newParams.set("search", updates.searchQuery);
+          } else {
+            newParams.delete("search");
+          }
+        }
+        
+        return newParams;
+      }, { preventScrollReset: true });
     },
     [setParams]
   );
@@ -45,29 +58,26 @@ export function usePokemonListParams() {
   const goToNextPage = useCallback(() => {
     setParams((prev) => {
       const currentPage = Number(prev.get("page")) || 1;
-      return {
-        ...Object.fromEntries(prev.entries()),
-        page: String(currentPage + 1),
-      };
-    });
+      const newParams = new URLSearchParams(prev);
+      newParams.set("page", String(currentPage + 1));
+      return newParams;
+    }, { preventScrollReset: true });
   }, [setParams]);
 
   const goToPreviousPage = useCallback(() => {
     setParams((prev) => {
       const currentPage = Number(prev.get("page")) || 1;
+      const newParams = new URLSearchParams(prev);
       if (currentPage > 1) {
-        return {
-          ...Object.fromEntries(prev.entries()),
-          page: String(currentPage - 1),
-        };
+        newParams.set("page", String(currentPage - 1));
       }
-      return Object.fromEntries(prev.entries());
-    });
+      return newParams;
+    }, { preventScrollReset: true });
   }, [setParams]);
 
   const setPageSize = useCallback(
     (pageSize: number) => {
-      updateParams({ page: 1, pageSize }); // Reset to page 1 when changing page size
+      updateParams({ pageSize }); // Keep current page when changing page size
     },
     [updateParams]
   );

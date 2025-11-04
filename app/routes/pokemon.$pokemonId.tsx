@@ -1,20 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useLocation } from "react-router";
 import { useState } from "react";
 import { graphqlClient } from "~/lib/graphql-client";
 import { gql } from "~/__generated__/gql";
 import PokemonBanner from "~/components/pokemon-banner";
-
-import type { Route } from "./+types/pokemon.$pokemonId";
-import type { GetSinglePokemonQueryVariables } from "~/__generated__/gql/graphql";
-import AddToPartyButton from "~/components/add-to-party-button";
+// import AddToPartyButton from "~/components/add-to-party-button";
 import InPartyIndicatorButton from "~/components/party-indicator-button";
 import { useGetParty } from "~/graphql/queries/get-party";
 import { TRAINER_ID } from "~/components/party-sidebar";
-import { useAddPokemonToParty } from "~/graphql/mutations/add-pokemon-to-party";
+// import { useAddPokemonToParty } from "~/graphql/mutations/add-pokemon-to-party";
 import PokemonDetails from "~/components/pokemon-details/index";
-import { CircleArrowLeft } from "lucide-react";
+import { House } from "lucide-react";
 import { capitalizeFirstLetter } from "~/lib/string-parsing";
+
+import type { Route } from "./+types/pokemon.$pokemonId";
+import type {
+  Game,
+  GetSinglePokemonQueryVariables,
+  Type,
+} from "~/__generated__/gql/graphql";
 
 const getSinglePokemonDocument = gql(`
   query GetSinglePokemon($id: Int!, $game: String!, $prevId: Int!, $nextId: Int!) {
@@ -23,6 +27,11 @@ const getSinglePokemonDocument = gql(`
       name
       image
       games {
+        id
+        name
+      }
+      nat_dex_num
+      types {
         id
         name
       }
@@ -75,9 +84,10 @@ export function meta({ params }: Route.MetaArgs) {
 
 export default function PokemonDetailsRoute() {
   const { pokemonId } = useParams();
+  const location = useLocation();
   const [selectedGame, setSelectedGame] = useState<string>("red");
   const currentId = Number(pokemonId);
-  
+
   const { data, isLoading, error } = useGetSinglePokemon({
     id: currentId,
     game: selectedGame,
@@ -85,22 +95,18 @@ export default function PokemonDetailsRoute() {
     nextId: currentId + 1,
   });
   const { data: trainerData } = useGetParty({ id: TRAINER_ID });
-  const { mutate: addToParty } = useAddPokemonToParty(
-    TRAINER_ID,
-    trainerData?.trainer?.party?.length ?? 0
-  );
+  // const { mutate: addToParty } = useAddPokemonToParty(
+  //   TRAINER_ID,
+  //   trainerData?.trainer?.party?.length ?? 0
+  // );
 
   if (error) {
     console.error("GraphQL Error:", error);
     return <div>Error! {error?.message}</div>;
   }
 
-  if (isLoading) return <div>Loading...</div>;
-
-  if (!data?.pokemon) return <div>No data</div>;
-
   const trainerParty = trainerData?.trainer?.party ?? [];
-  const { pokemon } = data;
+  const pokemon = data?.pokemon;
 
   const gradient1 = pokemon?.dominant_color?.light ?? "white";
   const gradient2 = pokemon?.dominant_color?.original ?? "gray";
@@ -108,9 +114,24 @@ export default function PokemonDetailsRoute() {
 
   // get count of number of times this pokemon is in the party
   // based on if pokemon.id is in trainerParty (trainerParty can have duplicates)
-  const partyCountArr = trainerParty.filter(
-    (partyMon) => partyMon?.id === pokemon.id
-  );
+  const partyCountArr =
+    trainerParty.filter((partyMon) => partyMon?.id === (pokemon?.id ?? 0)) ??
+    [];
+
+  // Get search params and scroll position from location state if they were passed from home page
+  const homeSearch = (location.state as any)?.homeSearch || "";
+  const homeHash = (location.state as any)?.homeHash || "";
+  const scrollToId = (location.state as any)?.scrollToId || "";
+  
+  // Construct home URL with search params and hash
+  let homeUrl = "/";
+  if (homeSearch && homeHash) {
+    homeUrl = `/?${homeSearch}${homeHash}`;
+  } else if (homeSearch) {
+    homeUrl = `/?${homeSearch}`;
+  } else if (homeHash) {
+    homeUrl = `/${homeHash}`;
+  }
 
   return (
     <div
@@ -122,10 +143,11 @@ export default function PokemonDetailsRoute() {
       <div className="w-full h-full px-8">
         <div className="absolute z-10 top-[32px] left-[32px]">
           <Link
-            to="/"
-            className="block w-[50px] h-[50px] hover:scale-110 transform transition-transform duration-200 hover:cursor-pointer"
+            to={homeUrl}
+            state={{ scrollToId }}
+            className="w-[45px] h-[45px] bg-white border-2 p-[3px] border-gray-500 rounded-full flex items-center justify-center hover:scale-110 transform transition-transform duration-200 hover:cursor-pointer"
           >
-            <CircleArrowLeft className="w-full h-full text-gray-500 fill-white" />
+            <House className="w-full h-full text-gray-500" />
           </Link>
         </div>
         {/* {trainerParty.length < 6 ? (
@@ -162,24 +184,30 @@ export default function PokemonDetailsRoute() {
             : null}
         </div>
 
-        <div className="flex justify-between align-center gap-8">
-          <div className="flex justify-center w-1/2">
-            <PokemonBanner 
-              pokemon={pokemon}
-              prevPokemon={data.prevPokemon}
-              nextPokemon={data.nextPokemon}
-            />
-          </div>
+        {isLoading ? (
+          <div>Loading...</div>
+        ) : data && data.pokemon ? (
+          <div className="flex justify-between align-center gap-8">
+            <div className="flex justify-center w-1/2">
+              <PokemonBanner
+                pokemon={pokemon}
+                prevPokemon={data.prevPokemon}
+                nextPokemon={data.nextPokemon}
+              />
+            </div>
 
-          <div className="flex place-items-center w-1/2 h-[calc(100dvh-96px-32px)] mt-24">
-            <PokemonDetails 
-              pokemon={pokemon}
-              games={pokemon.games}
-              selectedGame={selectedGame}
-              onGameChange={setSelectedGame}
-            />
+            <div className="flex place-items-center w-1/2 h-[calc(100dvh-96px-32px)] mt-24">
+              <PokemonDetails
+                pokemon={pokemon}
+                games={pokemon?.games ?? ([] as Game[])}
+                selectedGame={selectedGame}
+                onGameChange={setSelectedGame}
+              />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div>No data</div>
+        )}
       </div>
     </div>
   );

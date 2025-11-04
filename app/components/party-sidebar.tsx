@@ -14,8 +14,6 @@ export default function PartySidebar() {
 
   if (error) return <div>Error! {error.message}</div>;
 
-  if (isLoading) return <p>Loading...</p>;
-
   const party = data?.trainer?.party ?? [];
   const filteredParty = party.filter(Boolean) as PartyPokemon[];
 
@@ -24,7 +22,9 @@ export default function PartySidebar() {
       <h2 className="text-2xl uppercase font-bold text-center my-8 leading-1">
         Party
       </h2>
-      {filteredParty.length ? (
+      {isLoading ? (
+        <p>Loading...</p>
+      ) : filteredParty?.length ? (
         <ul className="flex flex-col space-y-4 items-center">
           {filteredParty.map((pokemon, index) => {
             return (

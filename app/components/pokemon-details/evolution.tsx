@@ -2,13 +2,18 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronUp, ChevronDown, MoveRight } from "lucide-react";
-import { getEvolutionTiers, type EvolutionTierPokemon } from "~/lib/get-evolution-tiers";
+import {
+  getEvolutionTiers,
+  type EvolutionTierPokemon,
+} from "~/lib/get-evolution-tiers";
 import { getFragmentData, gql, type FragmentType } from "~/__generated__/gql";
-import type { Pokemon } from "~/__generated__/gql/graphql";
 import { usePokemonImage } from "~/hooks/use-pokemon-image";
-import { capitalizeFirstLetter, capitalizeWords, replaceHyphensWithSpaces } from "~/lib/string-parsing";
+import {
+  capitalizeWords,
+  replaceHyphensWithSpaces,
+} from "~/lib/string-parsing";
 import cn from "~/utils/cn";
-import { getEvolutionCriteria } from "./evolution-criteria";
+import { getEvolutionCriteria } from "../../lib/evolution-criteria";
 
 export const PokemonEvolutionChainFragment = gql(`
   fragment PokemonEvolutionChainFragment on Pokemon {
@@ -131,25 +136,27 @@ export const PokemonEvolutionFragment = gql(`
   }
 `);
 
-function PokemonEvolutionItem({ 
-  pokemon, 
-  isSelected 
-}: { 
-  pokemon: EvolutionTierPokemon; 
+function PokemonEvolutionItem({
+  pokemon,
+  isSelected,
+}: {
+  pokemon: EvolutionTierPokemon;
   isSelected: boolean;
 }) {
   const pokemonImage = usePokemonImage(pokemon.image, pokemon.id);
-  const displayName = capitalizeWords(replaceHyphensWithSpaces(pokemon.name ?? ""));
-  
+  const displayName = capitalizeWords(
+    replaceHyphensWithSpaces(pokemon.name ?? "")
+  );
+
   return (
-    <Link 
+    <Link
       to={`/pokemon/${pokemon.id}`}
       className={cn(
         "flex flex-col items-center gap-1 transition-all hover:underline",
         isSelected && "font-bold"
       )}
     >
-      <div className="w-12 h-12 flex items-center justify-center shrink-0">
+      <div className="w-25 h-25 flex items-center justify-center shrink-0">
         <img
           src={pokemonImage.src}
           onError={pokemonImage.onError}
@@ -157,9 +164,7 @@ function PokemonEvolutionItem({
           className="max-w-full max-h-full drop-shadow-[0px_2px_2px_rgba(0,0,0,0.3)]"
         />
       </div>
-      <span className="text-sm text-center pb-1">
-        {displayName}
-      </span>
+      <span className="text-sm text-center pb-1">{displayName}</span>
     </Link>
   );
 }
@@ -174,23 +179,33 @@ function EvolutionCarousel({
   onSelectBranch: (direction: "up" | "down") => void;
 }) {
   const pokemonArray = tier.pokemon;
-  
+
   if (pokemonArray.length === 1) {
     return (
-      <PokemonEvolutionItem
-        pokemon={pokemonArray[0]}
-        isSelected={pokemonArray[0].id === currentPokemonId}
-      />
+      <div className="flex items-center justify-center">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={pokemonArray[0].id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <PokemonEvolutionItem
+              pokemon={pokemonArray[0]}
+              isSelected={pokemonArray[0].id === currentPokemonId}
+            />
+          </motion.div>
+        </AnimatePresence>
+      </div>
     );
   }
 
   const handleUp = () => {
-    const newIndex = tier.selected > 0 ? tier.selected - 1 : pokemonArray.length - 1;
     onSelectBranch("up");
   };
 
   const handleDown = () => {
-    const newIndex = tier.selected < pokemonArray.length - 1 ? tier.selected + 1 : 0;
     onSelectBranch("down");
   };
 
@@ -204,12 +219,10 @@ function EvolutionCarousel({
         <ChevronUp className="w-5 h-5 text-gray-600" />
       </button>
 
-      <div 
-        className="overflow-hidden relative w-full"
+      <div
+        className="grid h-[130px] overflow-hidden relative w-full grid-rows-[repeat(var(--pokemon-count),100%)]"
         style={{
-          height: "72px",
-          display: "grid",
-          gridTemplateRows: `repeat(${pokemonArray.length}, 100%)`,
+          ["--pokemon-count" as string]: pokemonArray.length,
         }}
       >
         {pokemonArray.map((mon, index) => (
@@ -219,11 +232,11 @@ function EvolutionCarousel({
               y: `${tier.selected * -100}%`,
             }}
             transition={{ duration: 0.3 }}
-            style={{ height: "72px" }}
+            className="h-[130px]"
           >
             <PokemonEvolutionItem
               pokemon={mon}
-              isSelected={mon.id === currentPokemonId || index === tier.selected}
+              isSelected={mon.id === currentPokemonId}
             />
           </motion.div>
         ))}
@@ -251,11 +264,14 @@ function EvolutionStepRow({
   currentPokemonId: number | null | undefined;
   onSelectBranch: (direction: "up" | "down") => void;
 }) {
-  const fromPokemon = fromTier.pokemon.length === 1 
-    ? fromTier.pokemon[0] 
-    : fromTier.pokemon[fromTier.selected];
-  
-  const evolutionCriteria = getEvolutionCriteria(toTier.pokemon[toTier.selected]);
+  const fromPokemon =
+    fromTier.pokemon.length === 1
+      ? fromTier.pokemon[0]
+      : fromTier.pokemon[fromTier.selected];
+
+  const evolutionCriteria = getEvolutionCriteria(
+    toTier.pokemon[toTier.selected]
+  );
 
   return (
     <div className="grid grid-cols-3 gap-4 border-b border-gray-200 pb-4">
@@ -275,12 +291,12 @@ function EvolutionStepRow({
           </motion.div>
         </AnimatePresence>
       </div>
-      
+
       <div className="flex flex-col items-center justify-center gap-1">
-        <MoveRight className="w-6 h-6 text-gray-500" />
-        <span className="text-xs text-gray-500 text-center">{evolutionCriteria}</span>
+        <MoveRight className="w-8 h-8 text-gray-500" />
+        <span className="text-gray-500 text-center">{evolutionCriteria}</span>
       </div>
-      
+
       <div className="flex items-center justify-center">
         <EvolutionCarousel
           tier={toTier}
@@ -296,18 +312,53 @@ export default function PokemonEvolution(props: {
   pokemon: FragmentType<typeof PokemonEvolutionFragment>;
 }) {
   const pokemon = getFragmentData(PokemonEvolutionFragment, props.pokemon);
-  const [tierSelections, setTierSelections] = useState<Record<number, number>>({});
-  
+  const [tierSelections, setTierSelections] = useState<Record<number, number>>(
+    {}
+  );
+
   if (!pokemon) return null;
 
   // Get initial tiers without any selection
-  const initialTiers = getEvolutionTiers(pokemon as EvolutionTierPokemon, undefined);
+  const initialTiers = getEvolutionTiers(
+    pokemon as EvolutionTierPokemon,
+    undefined
+  );
 
-  // Apply user selections to override the default selected indices
-  const tiers = initialTiers.map((tier, index) => ({
-    ...tier,
-    selected: tierSelections[index] ?? tier.selected,
-  }));
+  // Rebuild tiers based on user selections
+  const buildTiersWithSelections = () => {
+    const result = [] as typeof initialTiers;
+
+    // Start with the first tier (always the same)
+    result.push(initialTiers[0]);
+
+    // Build each subsequent tier based on selections
+    for (let i = 0; i < initialTiers.length - 1; i++) {
+      const currentTier = result[i];
+      const selectedIndex = tierSelections[i] ?? currentTier.selected;
+      const selectedPokemon = currentTier.pokemon[selectedIndex];
+
+      if (
+        selectedPokemon?.evolves_to &&
+        selectedPokemon.evolves_to.length > 0
+      ) {
+        const nextTier = initialTiers[i + 1];
+        const nextSelectedIndex =
+          tierSelections[i + 1] ?? nextTier?.selected ?? 0;
+
+        result.push({
+          pokemon: [...selectedPokemon.evolves_to],
+          selected: Math.min(
+            nextSelectedIndex,
+            selectedPokemon.evolves_to.length - 1
+          ),
+        });
+      }
+    }
+
+    return result;
+  };
+
+  const tiers = buildTiersWithSelections();
 
   // If there's only one tier with one pokemon, there's no evolution chain to display
   if (tiers.length <= 1) {
@@ -318,23 +369,34 @@ export default function PokemonEvolution(props: {
     );
   }
 
-  const handleBranchSelect = (tierIndex: number) => (direction: "up" | "down") => {
-    const toTierIndex = tierIndex + 1;
-    const tier = tiers[toTierIndex];
-    if (!tier || tier.pokemon.length <= 1) return;
-    
-    let newIndex: number;
-    if (direction === "up") {
-      newIndex = tier.selected > 0 ? tier.selected - 1 : tier.pokemon.length - 1;
-    } else {
-      newIndex = tier.selected < tier.pokemon.length - 1 ? tier.selected + 1 : 0;
-    }
-    
-    setTierSelections(prev => ({
-      ...prev,
-      [toTierIndex]: newIndex,
-    }));
-  };
+  const handleBranchSelect =
+    (tierIndex: number) => (direction: "up" | "down") => {
+      const toTierIndex = tierIndex + 1;
+      const tier = tiers[toTierIndex];
+      if (!tier || tier.pokemon.length <= 1) return;
+
+      let newIndex: number;
+      if (direction === "up") {
+        newIndex =
+          tier.selected > 0 ? tier.selected - 1 : tier.pokemon.length - 1;
+      } else {
+        newIndex =
+          tier.selected < tier.pokemon.length - 1 ? tier.selected + 1 : 0;
+      }
+
+      setTierSelections((prev) => {
+        // Clear selections for all tiers after the one being changed
+        const newSelections = { ...prev };
+        for (let i = toTierIndex + 1; i < tiers.length; i++) {
+          delete newSelections[i];
+        }
+
+        return {
+          ...newSelections,
+          [toTierIndex]: newIndex,
+        };
+      });
+    };
 
   return (
     <section>
@@ -345,7 +407,7 @@ export default function PokemonEvolution(props: {
             // Last tier, no arrow needed
             return null;
           }
-          
+
           return (
             <EvolutionStepRow
               key={tierIndex}

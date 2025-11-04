@@ -13,3 +13,9 @@ export function capitalizeFirstLetter(str: string) {
 export function capitalizeWords(str: string) {
   return str.split(" ").map(capitalizeFirstLetter).join(" ");
 }
+
+export function formatPokemonName(name: string) {
+  if (name === "Nidoran F") return "Nidoran ♀";
+  if (name === "Nidoran M") return "Nidoran ♂";
+  return capitalizeFirstLetter(replaceHyphensWithSpaces(name));
+}
