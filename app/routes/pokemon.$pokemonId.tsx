@@ -25,13 +25,7 @@ const getSinglePokemonDocument = gql(`
     pokemon(id: $id) {
       id
       name
-      image
       games {
-        id
-        name
-      }
-      nat_dex_num
-      types {
         id
         name
       }
