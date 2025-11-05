@@ -25,17 +25,10 @@ const getSinglePokemonDocument = gql(`
     pokemon(id: $id) {
       id
       name
-      image
       games {
         id
         name
       }
-      nat_dex_num
-      types {
-        id
-        name
-      }
-      ...PokemonBanner
       ...PokemonOverviewDetails
       ...PokemonOverviewStats
       ...PokemonTypeEffectiveness
@@ -190,7 +183,7 @@ export default function PokemonDetailsRoute() {
           <div className="flex justify-between align-center gap-8">
             <div className="flex justify-center w-1/2">
               <PokemonBanner
-                pokemon={pokemon}
+                pokemonId={currentId}
                 prevPokemon={data.prevPokemon}
                 nextPokemon={data.nextPokemon}
               />

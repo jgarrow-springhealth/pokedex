@@ -1,21 +1,23 @@
 import cn from "~/utils/cn";
 import { gql } from "~/__generated__/gql";
-import { getFragmentData } from "~/__generated__/gql/fragment-masking";
 import { usePokemonImage } from "~/hooks/use-pokemon-image";
-import type { FragmentType } from "~/__generated__/gql/fragment-masking";
 import { Link, useLocation } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatPokemonName } from "~/lib/string-parsing";
+import { useQuery } from "@tanstack/react-query";
+import { graphqlClient } from "~/lib/graphql-client";
 
-export const PokemonBannerFragment = gql(`
-  fragment PokemonBanner on Pokemon {
-    id
-    name
-    image
-    nat_dex_num
-    types {
+export const getPokemonBannerData = gql(`
+  query GetPokemonBannerData($id: Int!) {
+    pokemon(id: $id) {
       id
       name
+      image
+      nat_dex_num
+      types {
+        id
+        name
+      }
     }
   }
 `);
@@ -31,12 +33,19 @@ type NavPokemon =
   | undefined;
 
 export default function PokemonBanner(props: {
-  pokemon: FragmentType<typeof PokemonBannerFragment> | undefined | null;
+  pokemonId: number;
   prevPokemon?: NavPokemon;
   nextPokemon?: NavPokemon;
 }) {
   const location = useLocation();
-  const pokemon = getFragmentData(PokemonBannerFragment, props.pokemon);
+
+  const { data } = useQuery({
+    queryKey: ["pokemon-banner", props.pokemonId],
+    queryFn: () =>
+      graphqlClient.request(getPokemonBannerData, { id: props.pokemonId }),
+  });
+  const pokemon = data?.pokemon;
+
   const pokemonImage = usePokemonImage(pokemon?.image, pokemon?.id);
   const prevPokemonImage = usePokemonImage(
     props.prevPokemon?.image,
@@ -53,11 +62,11 @@ export default function PokemonBanner(props: {
   const homeSearch = (location.state as any)?.homeSearch || "";
   const homeHash = (location.state as any)?.homeHash || "";
   const scrollToId = (location.state as any)?.scrollToId || "";
-  
+
   // Extract scroll ID from hash if available
-  const hashScrollToId = homeHash ? homeHash.slice(1) : ''; // Remove the # prefix
+  const hashScrollToId = homeHash ? homeHash.slice(1) : ""; // Remove the # prefix
   const effectiveScrollToId = scrollToId || hashScrollToId || "";
-  
+
   const pokemonName = formatPokemonName(pokemon?.name ?? "");
 
   return (
