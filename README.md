@@ -4,6 +4,10 @@ This is a React Router client app intended to be used to demo different ways to 
 
 To run this app, you'll also need to run the accompanying [GraphQL server](https://github.com/jgarrow-springhealth/pokedex-server/tree/main/server). It's a copy of an old GraphQL API that was originally built ~5 years ago. Don't look too closely at that one if you're trying to learn patterns and best practices. It was one of the very first GraphQL things I ever did, so it has a lot of room for improvement!
 
+## Queries vs Fragments
+
+To see the difference between calling `useQuery` in a nested component vs using codegen's fragment masking, you can check out the differences between the `main` and `pokemon-banner-query` branches (specifically at the `app/routes/pokemon.$pokemonId.tsx` and `app/components/pokemon-banner.tsx` files). Feel free to spin up the app and open the network panel to look at the difference in the requests.
+
 ## Welcome to React Router!
 
 A modern, production-ready template for building full-stack React applications using React Router.
